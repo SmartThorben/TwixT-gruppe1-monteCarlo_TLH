@@ -1,0 +1,105 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+skinparam packagestyle rectangle
+
+abstract class player.Player {
+TestBoard board
+getMove()
+syncTestBoard()
+}
+
+
+abstract class play.HumanInputController{
+saveRemoveLink(Link link)
+saveAddLink(Peg peg)
+saveSetPeg(Link Link)
+}
+
+abstract class play.SetupController {
+createBoard()
+createPlayers()
+}
+
+abstract class board.Board {
+pegs
+links
+}
+
+class player.HumanPlayer{
+saveRemoveLink()
+saveAddLink()
+saveSetPeg()
+}
+class player.RandomPlayer
+
+class board.TestBoard{
+sync()
+removeLink()
+addLink()
+setPeg()
+
+}
+class board.ModelBoard{
+UI uiObserver
+Player redObserver
+Player blackObserver
+registerPlayer()
+registerUI()
+doMove()
+checkWon()
+
+
+}
+class play.Play{
+ModelBoard board
+Player redPlayer
+Player blackPlayer
+UI ui
+}
+
+class ui.UI{
+Play play
+updateBoardView()
+nextPlayer()
+gameOver()
+}
+/'
+class board.Link{
+Set[Peg] pegs
+}
+class board.Peg{
+Tuple[int,int] pos
+PColor color
+}
+
+enum player.Pcolor{
+RED
+BLACK
+}
+
+class board.Move {
+List[Links] remove_links
+Peg peg
+List[Links] add_links
+}
+'/
+UI <-> Play
+Play *- "2" Player
+
+Player -|> HumanPlayer
+RandomPlayer <|- Player
+
+Play <|- HumanInputController
+SetupController --|> Play
+
+Board --|> TestBoard
+ModelBoard <|-- Board
+
+ModelBoard o--> "2" Player: Beobachter
+'ModelBoard o-> "1" UI: Beobachter
+UI "1" <--o  ModelBoard: Beobachter
+Player *-- "1"TestBoard
+ModelBoard "1" -* Play
+
+@enduml

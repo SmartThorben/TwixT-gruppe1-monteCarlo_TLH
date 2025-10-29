@@ -19,6 +19,7 @@ cont -> s_b: erzeuge(Typ_schwarz)
 s_b -> s_b: erzeuge test-board
 cont -> model: registriere Spieler schwarz
 
+newpage
  == Zug rot ==
  cont -> ui: nächster Spieler\nam Zug rot
 alt rot menschlicher Spieler
@@ -41,6 +42,7 @@ alt rot menschlicher Spieler
         s_r --> cont: Aktion ok/nok
         cont--> ui: ok/nok
     end
+    ui-> cont: Zug fertig
 end
 
 cont -> s_r: gib Zug

@@ -4,6 +4,7 @@
 skinparam packagestyle rectangle
 
 abstract class board.Board {
+size: int
 pegs
 links
 }

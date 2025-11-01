@@ -3,43 +3,18 @@
 
 skinparam packagestyle rectangle
 
-abstract class player.Player {
-TestBoard board
-getMove()
-syncTestBoard()
-}
-
-
-abstract class play.HumanInputController{
-saveRemoveLink(Link link)
-saveAddLink(Peg peg)
-saveSetPeg(Link Link)
-}
-
-abstract class play.SetupController {
-createBoard()
-createPlayers()
-}
-
 abstract class board.Board {
 pegs
 links
 }
-
-class player.HumanPlayer{
-saveRemoveLink()
-saveAddLink()
-saveSetPeg()
-}
-class player.RandomPlayer
 
 class board.TestBoard{
 sync()
 removeLink()
 addLink()
 setPeg()
-
 }
+
 class board.ModelBoard{
 UI uiObserver
 Player redObserver
@@ -48,15 +23,51 @@ registerPlayer()
 registerUI()
 doMove()
 checkWon()
+}
+
+class board.Rules {
+{static} inBoard(board: Board, col: int, row: int): bool
+{static} knightJump( x1: int , y1: int, x2: int, y2: int): bool
+{static} lineCross(x1: int, y1: int, x2: int, y2: int, x3: int, y3: int, x4: int, y4: int): bool
+{static} validPlace(board: Board, red: bool, col: int, row: int): bool
+{static} allowConnection(board: Board, x1:int, y1:int, x2:int, y2:int, red: bool): bool
+{static} checkWin(board: Board, red: bool): bool
 
 
 }
-class play.Play{
+
+abstract class play.HumanInputController{
+saveRemoveLink(Link link)
+saveAddLink(Peg peg)
+saveSetPeg(Link Link)
+moveDone()
+}
+
+abstract class play.SetupController {
+createBoard()
+createPlayers()
+}
+
+class play.PlayController{
 ModelBoard board
 Player redPlayer
 Player blackPlayer
 UI ui
 }
+
+abstract class player.Player {
+TestBoard board
+getMove()
+syncTestBoard()
+}
+
+class player.HumanPlayer{
+saveRemoveLink()
+saveAddLink()
+saveSetPeg()
+}
+
+class player.RandomPlayer
 
 class ui.UI{
 Play play
@@ -64,42 +75,23 @@ updateBoardView()
 nextPlayer()
 gameOver()
 }
-/'
-class board.Link{
-Set[Peg] pegs
-}
-class board.Peg{
-Tuple[int,int] pos
-PColor color
-}
-
-enum player.Pcolor{
-RED
-BLACK
-}
-
-class board.Move {
-List[Links] remove_links
-Peg peg
-List[Links] add_links
-}
-'/
-UI <-> Play
-Play *- "2" Player
-
-Player -|> HumanPlayer
-RandomPlayer <|- Player
-
-Play <|- HumanInputController
-SetupController --|> Play
 
 Board --|> TestBoard
 ModelBoard <|-- Board
+
+PlayController <|- HumanInputController
+SetupController --|> PlayController
+
+Player -|> HumanPlayer
+RandomPlayer <|- Player
 
 ModelBoard o--> "2" Player: Beobachter
 'ModelBoard o-> "1" UI: Beobachter
 UI "1" <--o  ModelBoard: Beobachter
 Player *-- "1"TestBoard
-ModelBoard "1" -* Play
+ModelBoard "1" -* PlayController
+
+UI <-> PlayController
+PlayController *- "2" Player
 
 @enduml

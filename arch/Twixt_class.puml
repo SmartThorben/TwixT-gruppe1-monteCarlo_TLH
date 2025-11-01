@@ -38,9 +38,9 @@ class board.Rules {
 }
 
 abstract class play.HumanInputController{
-saveRemoveLink(Link link)
-saveAddLink(Peg peg)
-saveSetPeg(Link Link)
+saveRemoveLink()
+saveAddLink()
+saveSetPeg()
 moveDone()
 }
 

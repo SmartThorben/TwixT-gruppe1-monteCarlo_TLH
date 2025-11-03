@@ -71,7 +71,7 @@ saveSetPeg()
 class player.RandomPlayer
 
 class ui.UI{
-Play play
+PlayController play
 updateBoardView()
 nextPlayer()
 gameOver()

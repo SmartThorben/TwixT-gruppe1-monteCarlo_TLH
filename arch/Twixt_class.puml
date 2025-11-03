@@ -63,9 +63,9 @@ syncTestBoard()
 }
 
 class player.HumanPlayer{
-saveRemoveLink()
-saveAddLink()
-saveSetPeg()
+saveRemoveLink(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
+saveAddLink(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
+saveSetPeg(peg_pos: tuple[int,int]):bool
 }
 
 class player.RandomPlayer

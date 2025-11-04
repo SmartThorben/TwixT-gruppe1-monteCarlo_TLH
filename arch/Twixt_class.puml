@@ -58,24 +58,39 @@ UI ui
 
 abstract class player.Player {
 TestBoard board
-getMove()
+getMove(): Move
 syncTestBoard()
 }
 
 class player.HumanPlayer{
-saveRemoveLink()
-saveAddLink()
-saveSetPeg()
+saveRemoveLink(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
+saveAddLink(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
+saveSetPeg(peg_pos: tuple[int,int]):bool
 }
 
 class player.RandomPlayer
 
 class ui.UI{
-Play play
+PlayController play
 updateBoardView()
 nextPlayer()
 gameOver()
 }
+
+class player.Move{
+linksToAdd: list[tuple[tuple[int,int],tuple[int,int]]]
+linksToRemove: list[tuple[tuple[int,int],tuple[int,int]]]
+positionOfPeg: tuple[int, int]
+playerColorChar: str
+}
+
+note right of player.Move::linksToAdd
+Link wird durch ein Tupel der Koordinaten der verbundenen Steine dargestellt
+end note
+
+note right of player.Move::positionOfPeg
+Position eines Steins als Tupel der Koordinaten (col,row)
+end note
 
 Board --|> TestBoard
 ModelBoard <|-- Board
@@ -85,6 +100,7 @@ SetupController --|> PlayController
 
 Player -|> HumanPlayer
 RandomPlayer <|- Player
+Player  ..> Move
 
 ModelBoard o--> "2" Player: Beobachter
 'ModelBoard o-> "1" UI: Beobachter

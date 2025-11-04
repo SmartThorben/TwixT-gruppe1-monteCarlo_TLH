@@ -17,78 +17,78 @@ setPeg()
 }
 
 class board.ModelBoard{
-UI uiObserver
-Player redObserver
-Player blackObserver
-registerPlayer()
-registerUI()
-doMove()
-checkWon()
+UI ui_observer
+Player red_observer
+Player black_observer
+register_player()
+register_UI()
+do_move()
+check_won()
 }
 
 class board.Rules {
-{static} inBoard(board: Board, col: int, row: int): bool
-{static} knightJump( x1: int , y1: int, x2: int, y2: int): bool
-{static} lineCross(x1: int, y1: int, x2: int, y2: int, x3: int, y3: int, x4: int, y4: int): bool
-{static} validPlace(board: Board, red: bool, col: int, row: int): bool
-{static} allowConnection(board: Board, x1:int, y1:int, x2:int, y2:int, red: bool): bool
-{static} checkWin(board: Board, red: bool): bool
+{static} in_board(board: Board, col: int, row: int): bool
+{static} knight_jump( x1: int , y1: int, x2: int, y2: int): bool
+{static} line_cross(x1: int, y1: int, x2: int, y2: int, x3: int, y3: int, x4: int, y4: int): bool
+{static} valid_place(board: Board, red: bool, col: int, row: int): bool
+{static} allow_connection(board: Board, x1:int, y1:int, x2:int, y2:int, red: bool): bool
+{static} check_win(board: Board, red: bool): bool
 
 
 }
 
 abstract class play.HumanInputController{
-saveRemoveLink()
-saveAddLink()
-saveSetPeg()
-moveDone()
+save_remove_link()
+save_add_link()
+save_set_peg()
+move_done()
 }
 
 abstract class play.SetupController {
-createBoard()
-createPlayers()
+create_board()
+create_players()
 }
 
 class play.PlayController{
 ModelBoard board
-Player redPlayer
-Player blackPlayer
+Player red_player
+Player black_player
 UI ui
 }
 
 abstract class player.Player {
 TestBoard board
-getMove(): Move
-syncTestBoard()
+get_move(): Move
+sync_test_board()
 }
 
 class player.HumanPlayer{
-saveRemoveLink(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
-saveAddLink(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
-saveSetPeg(peg_pos: tuple[int,int]):bool
+save_remove_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
+save_add_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
+save_set_peg(peg_pos: tuple[int,int]):bool
 }
 
 class player.RandomPlayer
 
 class ui.UI{
 PlayController play
-updateBoardView()
-nextPlayer()
-gameOver()
+update_board_view()
+next_player()
+game_over()
 }
 
 class player.Move{
-linksToAdd: list[tuple[tuple[int,int],tuple[int,int]]]
-linksToRemove: list[tuple[tuple[int,int],tuple[int,int]]]
-positionOfPeg: tuple[int, int]
-playerColorChar: str
+links_to_add: list[tuple[tuple[int,int],tuple[int,int]]]
+links_to_remove: list[tuple[tuple[int,int],tuple[int,int]]]
+position_of_peg: tuple[int, int]
+player_color_char: str
 }
 
-note right of player.Move::linksToAdd
+note right of player.Move::links_to_add
 Link wird durch ein Tupel der Koordinaten der verbundenen Steine dargestellt
 end note
 
-note right of player.Move::positionOfPeg
+note right of player.Move::position_of_peg
 Position eines Steins als Tupel der Koordinaten (col,row)
 end note
 

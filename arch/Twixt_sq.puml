@@ -9,14 +9,19 @@ create entity Brett as model order 5
 cont-> model: erzeuge(Größe)
 cont -> model: registriere UI
 
+create entity tb_b  as "Testbrett\nschwarz" order 6
+cont -> tb_b: erzeuge(Brett)
+
+create entity tb_r  as "Testbrett\nrot" order 4
+cont -> tb_r: erzeuge(Brett)
+
 ui-> cont: Spieler(Type_rot,Typ_schwarz)\nerzeugen
 create "Spieler\nrot" as s_r order 3
-cont -> s_r: erzeuge(Typ_rot)
-s_r -> s_r: erzeuge test-board
+cont -> s_r: erzeuge(Typ_rot,farbe,testbrett_rot)
+
 cont -> model: registriere Spieler rot
-create "Spieler\nschwarz" as s_b order 4
-cont -> s_b: erzeuge(Typ_schwarz)
-s_b -> s_b: erzeuge test-board
+create "Spieler\nschwarz" as s_b order 5
+cont -> s_b: erzeuge(Typ_schwarz,farbe,testbrett_schwarz)
 cont -> model: registriere Spieler schwarz
 
 'newpage
@@ -26,19 +31,23 @@ alt rot menschlicher Spieler
     loop Verbindungen entfernen, kann entfallen
         ui -> cont: merke lösche Verbindung x
         cont -> s_r: merke lösche Verbindung x
-        s_r -> s_r: lösche Verbindung x\nauf test-board
+        s_r -> tb_r: lösche Verbindung x
+        return ok/nok
         s_r --> cont: Aktion ok/nok
         cont--> ui: ok/nok
     end
     ui -> cont: merke setze Stein x
     cont -> s_r: merke setze Stein x
-    s_r -> s_r: setze Stein x\nauf test-board
+    s_r -> tb_r: setze Stein x\n
+    return ok/nok
+
     s_r --> cont: Aktion ok/nok
     cont--> ui: ok/nok
     loop Verbindungen hinzufügen, kann entfallen
         ui -> cont: merke setze Verbindung x
         cont -> s_r: merke setze Verbindung x
-        s_r -> s_r: setze Verbindung x\nauf test-board
+        s_r -> tb_r: setze Verbindung x
+        return ok/nok
         s_r --> cont: Aktion ok/nok
         cont--> ui: ok/nok
     end
@@ -48,12 +57,23 @@ end
 cont -> s_r: gib Zug
 s_r -> s_r: ermittle Zug
 alt maschineller Spieler
-  s_r-> s_r: teste Zug auf test-board
+  loop alle Verbindungen
+    s_r-> tb_r: entferne Verbindungen
+    return ok/nok
+  end loop
+  s_r-> tb_r: setze Stein
+  return ok/nok
+  loop alle Verbindungen
+      s_r-> tb_r: setze Verbindungen
+      return ok/nok
+  end loop
 end
 s_r --> cont: Zug
 cont -> model : setze Zug
 model -> s_r: synchronisiere test-board
+s_r -> tb_r: synchronisiere
 model -> s_b: synchronisiere\n test-board
+s_b -> tb_b: synchronisiere
 model -> ui: update Spielfeldansicht
 cont -> model: teste Spiel zu Ende?
 return Ausgang

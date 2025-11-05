@@ -5,15 +5,13 @@ skinparam packagestyle rectangle
 
 abstract class board.Board {
 size: int
-pegs
-links
 }
 
 class board.TestBoard{
 sync()
-removeLink()
-addLink()
-setPeg()
+remove_link()
+add_link()
+set_peg()
 }
 
 class board.ModelBoard{

@@ -1,0 +1,54 @@
+%%% Choose between 16:9 and 4:3 format by commenting out/uncommenting one of the following lines:
+\documentclass[aspectratio=169]{beamer} % 16:9
+% \documentclass{beamer} % 4:3
+
+%=========================================================================================================================
+
+\usepackage[ngerman]{babel}     % English language
+\usepackage[latin1, utf8]{inputenc}   % Input encoding
+\usepackage{tikz}               % For creating graphics
+\usepackage{url}                % For including urls
+\usepackage{tabularx}           % For better tables
+
+\usetheme{aig}                  % Set beamer theme
+
+%=========================================================================================================================
+\title{Demo Phase 1}
+
+\author[Gruppe 1]{Fachpraktikum KI WS 2025/26 - Gruppe 1\\ \small Andreas, Cordula, Juliane, Marius, Thorben}
+\institute{Artificial Intelligence Group,\\
+University of Hagen, Germany}
+\date{\today}
+%=========================================================================================================================
+\logo{\includegraphics[width=3cm]{figures/logoaig2025_transparent.png}}
+%=========================================================================================================================
+
+\begin{document}
+
+%=========================================================================================================================
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\nologo
+
+\begin{frame}{Architektur}
+    In Anlehnung an das Model-View-Controller Muster:
+        \begin{columns}[c]
+        \column{0.5\textwidth}
+        \begin{itemize}
+            \item Modell ist das Spielbrett: Zustand des Spiels; Regeln für eine einzelne Aktion
+            \item Views sind: \begin{itemize}
+                \item Das UI: Anwenderinteraktion, Darstellung des Spielbretts
+                \item Alle Spieler: automatischer Spieler und eine Repräsentation des menschlichen Spielers. 
+                Sie bestimmen die Spielzüge
+            \end{itemize} 
+            \item Der Controller ist für den Ablauf des Spiels zuständig 
+        \end{itemize}    
+        \column{0.5\textwidth}
+        \includegraphics[scale=0.75]{mvc.drawio.pdf}
+    \end{columns}
+
+\end{frame}
+
+\end{document}

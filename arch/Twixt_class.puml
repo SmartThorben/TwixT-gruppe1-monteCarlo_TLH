@@ -55,7 +55,8 @@ UI ui
 }
 
 abstract class player.Player {
-TestBoard board
+-testBoard: TestBoard
+color: PlayerColor
 get_move(): Move
 sync_test_board()
 }
@@ -68,6 +69,14 @@ save_set_peg(peg_pos: tuple[int,int]):bool
 
 class player.RandomPlayer
 
+enum player.PlayerColor {
+BLACK = 0
+RED = 1
+asChar
+}
+note right of player.PlayerColor::asChar
+ "B or R"
+end note
 class ui.UI{
 PlayController play
 update_board_view()
@@ -101,6 +110,7 @@ Player <|- HumanPlayer
 RandomPlayer -|> Player
 
 Player  ..> Move
+Move o-PlayerColor
 
 ModelBoard o--> "2" Player: Beobachter
 UI "1" <--o  ModelBoard: Beobachter

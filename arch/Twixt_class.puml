@@ -90,18 +90,19 @@ note right of player.Move::position_of_peg
 Position eines Steins als Tupel der Koordinaten (col,row)
 end note
 
-Board --|> TestBoard
-ModelBoard <|-- Board
+' inheritance
+Board <|-- TestBoard
+ModelBoard --|> Board
 
-PlayController <|- HumanInputController
-SetupController --|> PlayController
+PlayController -|> HumanInputController
+SetupController <|-- PlayController
 
-Player -|> HumanPlayer
-RandomPlayer <|- Player
+Player <|- HumanPlayer
+RandomPlayer -|> Player
+
 Player  ..> Move
 
 ModelBoard o--> "2" Player: Beobachter
-'ModelBoard o-> "1" UI: Beobachter
 UI "1" <--o  ModelBoard: Beobachter
 Player *-- "1"TestBoard
 ModelBoard "1" -* PlayController

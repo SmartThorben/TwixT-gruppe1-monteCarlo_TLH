@@ -15,12 +15,13 @@
 %=========================================================================================================================
 \title{Demo Phase 1}
 
-\author[Gruppe 1]{Fachpraktikum KI WS 2025/26 - Gruppe 1\\ \small Andreas, Cordula, Juliane, Marius, Thorben}
+\author[Gruppe 1]{Fachpraktikum KI WS 2025/26 - Gruppe 1\\[0.5ex] \tiny Andreas Ebertseder, Cordula Sonnhalter, Juliane Bock,
+    Marius Sittig, Thorben Hochstein}
 \institute{Artificial Intelligence Group,\\
 University of Hagen, Germany}
 \date{\today}
 %=========================================================================================================================
-\logo{\includegraphics[width=3cm]{figures/logoaig2025_transparent.png}}
+\logo{\includegraphics[width=3cm]{../figures/logoaig2025_transparent.png}}
 %=========================================================================================================================
 
 \begin{document}
@@ -32,22 +33,36 @@ University of Hagen, Germany}
 \end{frame}
 \nologo
 
-\begin{frame}{Architektur}
-    In Anlehnung an das Model-View-Controller Muster:
+\begin{frame}{Architektur In Anlehnung an das Model-View-Controller Muster}
+    \noindent 
         \begin{columns}[c]
-        \column{0.5\textwidth}
-        \begin{itemize}
-            \item Modell ist das Spielbrett: Zustand des Spiels; Regeln für eine einzelne Aktion
-            \item Views sind: \begin{itemize}
-                \item Das UI: Anwenderinteraktion, Darstellung des Spielbretts
-                \item Alle Spieler: automatischer Spieler und eine Repräsentation des menschlichen Spielers. 
-                Sie bestimmen die Spielzüge
-            \end{itemize} 
-            \item Der Controller ist für den Ablauf des Spiels zuständig 
-        \end{itemize}    
-        \column{0.5\textwidth}
+        \column{0.55\textwidth}
         \includegraphics[scale=0.75]{mvc.drawio.pdf}
-    \end{columns}
+    \column{0.5\textwidth}
+        \begin{itemize}
+            \item Modell ist das {\bf Spielbrett}: Zustand; Regeln für Steine und Verbindungen
+            \item Views sind: \begin{itemize}
+                \item {\bf UI}: Anwenderinteraktion, Darstellung des Spielbretts
+                \item {\bf Spieler} (automatischer Spieler, Repräsentation des menschlichen Spielers): 
+                Spielzüge
+            \end{itemize} 
+            \item {\bf Spielcontroller}: Ablauf des Spiels 
+        \end{itemize}    
+        \end{columns}
+
+\end{frame}
+\begin{frame}
+    \frametitle{Packete}
+    Arbeitspackete:
+    \begin{itemize}
+        \item Andreas: Spielcontroller (play)
+        \item Cordula: Architekturentwurf, Spieler (player)
+        \item Juliane: Regeln des Spielfelds (board.Rules)
+        \item Marius: Oberfläche (UI)
+        \item Thorben: Spielbretter (board.ModelBoard, board.TestBoard)
+    \end{itemize}
+
+    
 
 \end{frame}
 

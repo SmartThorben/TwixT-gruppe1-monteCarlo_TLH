@@ -3,121 +3,128 @@
 
 skinparam packagestyle rectangle
 
-abstract class board.Board {
-size: int
+abstract class twixt.board.Board {
++size: int
 }
 
-class board.TestBoard{
-sync()
-remove_link()
-add_link()
-set_peg()
+class twixt.board.TestBoard{
++sync()
++remove_link()
++add_link()
++set_peg()
 }
 
-class board.ModelBoard{
-UI ui_observer
-Player red_observer
-Player black_observer
-register_player()
-register_UI()
-do_move()
-check_won()
+class twixt.board.ModelBoard{
+-UI ui_observer
+-Player red_observer
+-Player black_observer
++register_player()
++register_UI()
++do_move()
++check_won()
 }
 
-class board.Rules {
-{static} in_board(board: Board, col: int, row: int): bool
-{static} knight_jump( x1: int , y1: int, x2: int, y2: int): bool
-{static} line_cross(x1: int, y1: int, x2: int, y2: int, x3: int, y3: int, x4: int, y4: int): bool
-{static} valid_place(board: Board, red: bool, col: int, row: int): bool
-{static} allow_connection(board: Board, x1:int, y1:int, x2:int, y2:int, red: bool): bool
-{static} check_win(board: Board, red: bool): bool
+class twixt.board.Rules {
+~{static} in_board(board: Board, col: int, row: int): bool
+~{static} knight_jump( x1: int , y1: int, x2: int, y2: int): bool
+~{static} line_cross(x1: int, y1: int, x2: int, y2: int, x3: int, y3: int, x4: int, y4: int): bool
+~{static} valid_place(board: Board, red: bool, col: int, row: int): bool
+~{static} allow_connection(board: Board, x1:int, y1:int, x2:int, y2:int, red: bool): bool
+~{static} check_win(board: Board, red: bool): bool
 
 
 }
 
-abstract class play.HumanInputController{
-save_remove_link()
-save_add_link()
-save_set_peg()
-move_done()
+abstract class twixt.play.HumanInputController{
++save_remove_link()
++save_add_link()
++save_set_peg()
++move_done()
 }
 
-abstract class play.SetupController {
-create_board()
-create_players()
+abstract class twixt.play.SetupController {
++create_board()
++create_players()
 }
 
-class play.PlayController{
-ModelBoard board
-Player red_player
-Player black_player
-UI ui
+class twixt.play.PlayController{
+-ModelBoard board
+-Player red_player
+-Player black_player
+-UI ui
 }
 
-abstract class player.Player {
+abstract class twixt.player.Player {
 -testBoard: TestBoard
-color: PlayerColor
-get_move(): Move
-sync_test_board()
+-color: PlayerColor
++get_move(): Move
++sync_test_board()
 }
 
-class player.HumanPlayer{
-save_remove_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
-save_add_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
-save_set_peg(peg_pos: tuple[int,int]):bool
+class twixt.player.HumanPlayer{
++save_remove_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
++save_add_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
++save_set_peg(peg_pos: tuple[int,int]):bool
 }
 
-class player.RandomPlayer
+class twixt.player.RandomPlayer
 
-enum player.PlayerColor {
-BLACK = 0
-RED = 1
-asChar
-}
-note right of player.PlayerColor::asChar
- "B or R"
-end note
-class ui.UI{
-PlayController play
-update_board_view()
-next_player()
-game_over()
+enum twixt.player.PlayerColor {
++BLACK = 0
++RED = 1
++asChar = "B" oder "R"
 }
 
-class player.Move{
-links_to_add: list[tuple[tuple[int,int],tuple[int,int]]]
-links_to_remove: list[tuple[tuple[int,int],tuple[int,int]]]
-position_of_peg: tuple[int, int]
-player_color_char: str
+class twixt.player.Move{
++links_to_add: list[tuple[tuple[int,int],tuple[int,int]]]
++links_to_remove: list[tuple[tuple[int,int],tuple[int,int]]]
++position_of_peg: tuple[int, int]
++player_color_char: str
 }
 
-note right of player.Move::links_to_add
-Link wird durch ein Tupel der Koordinaten der verbundenen Steine dargestellt
-end note
+'note left of twixt.player.Move::links_to_add
+'Link: Tupel der Koordinaten der verbundenen Steine
+'end note
 
-note right of player.Move::position_of_peg
-Position eines Steins als Tupel der Koordinaten (col,row)
-end note
+'note left of twixt.player.Move::position_of_peg
+'Stein: Tupel der Koordinaten (col,row)
+'end note
+
+class twixt.ui.UI{
+-PlayController play
++update_board_view()
++next_player()
++game_over()
+}
 
 ' inheritance
 Board <|-- TestBoard
-ModelBoard --|> Board
+Board <|-- ModelBoard
 
-PlayController -|> HumanInputController
-SetupController <|-- PlayController
 
-Player <|- HumanPlayer
-RandomPlayer -|> Player
+PlayController --|> HumanInputController
+PlayController --|> SetupController
 
-Player  ..> Move
-Move o-PlayerColor
+Player <|-- HumanPlayer
+Player <|-- RandomPlayer
 
-ModelBoard o--> "2" Player: Beobachter
-UI "1" <--o  ModelBoard: Beobachter
-Player *-- "1"TestBoard
-ModelBoard "1" -* PlayController
+Move <.Player
+PlayerColor --o Player
 
-UI <-> PlayController
-PlayController *- "2" Player
+UI <--> PlayController
+PlayController <-> "2" Player
+
+
+ModelBoard ---> "2" Player: Beobachter
+ModelBoard ---> UI : Beobachter
+
+TestBoard -o "1" Player
+ModelBoard "1" <- PlayController
+ModelBoard ..> Rules
+TestBoard ..> Rules
+
+'hide members
+'hide twixt.player.PlayerColor
+'hide twixt.player.Move
 
 @enduml

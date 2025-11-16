@@ -5,28 +5,26 @@ control "Spiel" as cont order 2
 create boundary "UI" as ui order 1
 cont -> ui: erzeuge()
 ui -> cont: Spielbrett(Größe) erzeugen
-create entity Brett as model order 5
+create entity Spielbrett as model order 5
 cont-> model: erzeuge(Größe)
-cont -> model: registriere UI
 
 create entity tb_b  as "Testbrett\nschwarz" order 6
-cont -> tb_b: erzeuge(Brett)
+cont -> tb_b: erzeuge(Spielbrett)
 
 create entity tb_r  as "Testbrett\nrot" order 4
-cont -> tb_r: erzeuge(Brett)
+cont -> tb_r: erzeuge(Spielbrett)
 
-ui-> cont: Spieler(Type_rot,Typ_schwarz)\nerzeugen
+ui-> cont: Spieler(type_rot,Typ_schwarz)\nerzeugen
 create "Spieler\nrot" as s_r order 3
 cont -> s_r: erzeuge(Typ_rot,farbe,testbrett_rot)
 
-cont -> model: registriere Spieler rot
 create "Spieler\nschwarz" as s_b order 5
-cont -> s_b: erzeuge(Typ_schwarz,farbe,testbrett_schwarz)
-cont -> model: registriere Spieler schwarz
+cont -> s_b: erzeuge(typ_schwarz,farbe,testbrett_schwarz)
+'cont -> model: registriere Spieler schwarz
 
 'newpage
  == Zug rot ==
- cont -> ui: nächster Spieler\nam Zug rot
+ cont -> ui: nächster Spieler\nam Zug (rot)
 alt rot menschlicher Spieler
     loop Verbindungen entfernen, kann entfallen
         ui -> cont: merke lösche Verbindung x
@@ -70,11 +68,12 @@ alt maschineller Spieler
 end
 s_r --> cont: Zug
 cont -> model : setze Zug
-model -> s_r: synchronisiere test-board
+return ok/nok
+cont -> s_r: synchronisiere test-board
 s_r -> tb_r: synchronisiere
-model -> s_b: synchronisiere\n test-board
+cont -> s_b: synchronisiere\n test-board
 s_b -> tb_b: synchronisiere
-model -> ui: update Spielfeldansicht
+cont -> ui: update Spielfeldansicht
 cont -> model: teste Spiel zu Ende?
 return Ausgang
 alt gewonnen oder kein Zug mehr möglich
@@ -82,7 +81,7 @@ alt gewonnen oder kein Zug mehr möglich
     cont -> cont: Spiel beenden
 end
  == Zug schwarz ==
- cont -> ui: nächster Spieler\nam Zug schwarz
+ cont -> ui: nächster Spieler\nam Zug (schwarz)
 
 ... weiter analog zu rot ...
  @enduml

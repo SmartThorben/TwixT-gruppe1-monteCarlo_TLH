@@ -15,9 +15,7 @@ class twixt.board.TestBoard{
 }
 
 class twixt.board.ModelBoard{
--UI ui_observer
--Player red_observer
--Player black_observer
+-PlayController observer
 +register_player()
 +register_UI()
 +do_move()
@@ -43,8 +41,10 @@ abstract class twixt.play.HumanInputController{
 }
 
 abstract class twixt.play.SetupController {
-+create_board()
++setup_board()
 +create_players()
++setup_ui()
++setup_observers()
 }
 
 class twixt.play.PlayController{
@@ -52,6 +52,16 @@ class twixt.play.PlayController{
 -Player red_player
 -Player black_player
 -UI ui
++initialize()
++run()
++notify_ui()
++notify_players()
+}
+
+class twixt.player.PlayerFactory {
++create_player(player_type: PlayerType, color: PlayerColor): Player
++create_human_player(color: PlayerColor): HumanPlayer
++create_random_player(color: PlayerColor): RandomPlayer
 }
 
 abstract class twixt.player.Player {
@@ -73,6 +83,11 @@ enum twixt.player.PlayerColor {
 +BLACK = 0
 +RED = 1
 +asChar = "B" oder "R"
+}
+
+enum twixt.player.PlayerType {
++HUMAN
++RANDOM
 }
 
 class twixt.player.Move{
@@ -115,13 +130,18 @@ UI <--> PlayController
 PlayController <-> "2" Player
 
 
-ModelBoard ---> "2" Player: Beobachter
-ModelBoard ---> UI : Beobachter
+ModelBoard ---> "2" PlayController: Beobachter
 
 TestBoard -o "1" Player
 ModelBoard "1" <- PlayController
 ModelBoard ..> Rules
 TestBoard ..> Rules
+
+SetupController ..> PlayerFactory: uses
+PlayerFactory ..> HumanPlayer: creates
+PlayerFactory ..> RandomPlayer: creates
+PlayerFactory ..> PlayerColor: uses
+PlayerFactory ..> PlayerType: uses
 
 'hide members
 'hide twixt.player.PlayerColor

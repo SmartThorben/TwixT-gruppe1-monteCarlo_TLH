@@ -1,9 +1,8 @@
 # Architekturdokumentation
-Arbeitsstand zur Abstimmmung im Team
-## Designkriterien
+## Designkriterien Phase 1
 * Es wurde ein MVC ähnlicher Entwurf für ein Spiel gewählt. Views sind UI und Spieler, 
 Model ist das Spielbrett, Controller das Spiel. 
-* Spieler und UI sind Beobachter des Bretts. 
+* Der Controller ist Beobachter des Bretts. 
 * Die Logik und Regeln für die Spielzüge auf dem Brett sind im Spielbrett verortet, 
 ebenso das Feststellen einer Gewinn- oder Endposition.
 * Die Ablaufsteuerung des Spiels liegt im Spiel, dass mit UI, Spielern und Brett kommuniziert.
@@ -19,10 +18,19 @@ während ein automatischer Spieler den ganzen Zug bestimmt.
   oder kein Zug mehr möglich ist.
 * Ein Diagramm der wichtigsten Klassen, die sich hieraus ableiten, findet man hier: [Twixt_class.puml](Twixt_class.puml). 
 Da Phyton keine Interfaces kennt, wurden stattdessen abstrakte Klassen verwendet. 
-* Um eine Arbeit im Team zu erlauben, müssen vor allem die Schnittstellen noch weiter detailliert werden. Zum Beispiel 
-müssen wir festlegen wie wir den Zug und seine Elemente modellieren, die Spielertypen 
-(=Mensch, Art des automatischen Spielers), kommunizieren, Ausdrücken welcher Spieler an der Reihe ist (Farbe?).    
-  
+
+# Erweiterungen Phase 2
+Für Phase 2 und 3 ist es notwendig, die KIs zu trainieren und die geforderten Statistikdaten zu erfassen. Hierfür 
+brauchen wird folgende Erweiterungen im bisherigen Spiel: 
+  * Der Controller und der Zufallsspieler müssen so angepasst werden, 
+dass mehrere Spiele hintereinander ablaufen können, und zwar auch ohne UI.
+  * Es müssen Statistikdaten vom Controller (Gewinner eines Spiels, Anzahl der Züge des Gewinners, Anzahl der Spiele) 
+geliefert werden
+  * Es müssen Statistikdaten vom Spieler berechnet werden (Laufzeit pro Zug, erster Stein)
+  * Die Statistikdaten müssen gesammelt und für Auswertungen bereitgestellt werden (File-Output?), hierzu bietet sich 
+ein eigenes Modul/Klasse an
+  * Der AI Spieler muss sowohl trainiert werden, als auch mit UI funktionieren. Außerdem muss der in Phase 2 geforderte
+    bzw. 3 ausgewählte Algorithmus implementiert werden.
 ## Werkzeug für Diagramme: Plantuml
 ### Was ist das und Dokumentation
 plantuml ist eine verbreitete Skriptsprache zum Erzeugen von UML-Diagrammen. Eine ausführliche Dokumentation ist 

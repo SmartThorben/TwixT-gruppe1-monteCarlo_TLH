@@ -134,10 +134,10 @@ UI <--> PlayController
 PlayController o- "2" Player
 
 
-ModelBoard ---> PlayController: Beobachter
 
 TestBoard -o "1" Player
-ModelBoard "1" <- PlayController
+ModelBoard "1" o- PlayController: Beobachter
+ModelBoard -o PlayController
 ModelBoard ..> Rules
 TestBoard ..> Rules
 

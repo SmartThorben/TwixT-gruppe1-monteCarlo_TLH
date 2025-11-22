@@ -59,22 +59,21 @@ class twixt.play.PlayController{
 }
 
 class twixt.player.PlayerFactory {
-+create_player(player_type: PlayerType, color: PlayerColor): Player
-+create_human_player(color: PlayerColor): HumanPlayer
-+create_random_player(color: PlayerColor): RandomPlayer
++{static}create_players(config:iterable, board:Board): Tuple[PlayerColor, PlayerType]
+
 }
 
 abstract class twixt.player.Player {
--testBoard: TestBoard
--color: PlayerColor
+-_testBoard: TestBoard
+-_color: PlayerColor
 +get_move(): Move
 +sync_test_board()
 }
 
 class twixt.player.HumanPlayer{
-+save_remove_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
-+save_add_link(link_pos:tuple[tuple[int,int],tuple[int,int]]): bool
-+save_set_peg(peg_pos: tuple[int,int]):bool
++save_remove_link(link:tuple[tuple[int,int],tuple[int,int]]): bool
++save_add_link(link:tuple[tuple[int,int],tuple[int,int]]): bool
++save_set_peg(position: tuple[int,int]):bool
 }
 
 class twixt.player.RandomPlayer
@@ -82,12 +81,17 @@ class twixt.player.RandomPlayer
 enum twixt.player.PlayerColor {
 +BLACK = 0
 +RED = 1
-+asChar = "B" oder "R"
++as_char = "B" oder "R"
++as_bool = True oder False
++from_char(c: str):PlayerColor
++to_player_color(c:str):PlayerColor
 }
 
 enum twixt.player.PlayerType {
 +HUMAN
 +RANDOM
++as_char = "B" oder "R"
++to_player_color(c:str):PlayerColor
 }
 
 class twixt.player.Move{
@@ -123,14 +127,14 @@ PlayController --|> SetupController
 Player <|-- HumanPlayer
 Player <|-- RandomPlayer
 
-Move <.Player
+Move <.Player:uses
 PlayerColor --o Player
 
 UI <--> PlayController
-PlayController <-> "2" Player
+PlayController o- "2" Player
 
 
-ModelBoard ---> "2" PlayController: Beobachter
+ModelBoard ---> PlayController: Beobachter
 
 TestBoard -o "1" Player
 ModelBoard "1" <- PlayController

@@ -112,13 +112,13 @@ class twixt.ui.UI{
 class twixt.statistics.PlayerStats #line:red
 {
 +total_move_time: int
-+first_peg_position:Tuple(int,int)
++first_peg_position:Tuple[int,int]
++no_of_moves: int
 }
 
-class twixt.statistics.GameStats #line:red{
-+game_no:int
+class twixt.statistics.PlayStats #line:red{
 +winner:PlayerType
-+no_of_winner_moves:int
++winner_stats: PlayerStats
 }
 
 abstract class twixt.player.MeasuredPlayer #line:red{
@@ -129,31 +129,36 @@ abstract class twixt.player.MeasuredPlayer #line:red{
 }
 
 class twixt.statistics.StatisticsCollector #line:red{
-+send_play_stats(player_stats:PlayerStats, game_stats:GameStats)
++send_play_stats(play_no:int,game_stats:PlayStats)
 -_write_statistics_to_file()
 +calc_run_statistics()
 
 }
-class twixt.training.PlayRunner #line:red
+class twixt.runner.PlayRunner #line:red
+{
+-_play_counter:int
+}
 abstract class twixt.play.StatisticsController #line:red
 {
--_player_stats:PlayerStats
--_gameStats:GameStats
+-_gameStats:PlayStats
++get_statistics():play_stats:PlayStats
 }
-class twixt.player.RuleAIPlayer #line:red
+class twixt.player.AIRulePlayer #line:red
 
 'inheritance
 PlayController --|> StatisticsController #red
-Player <|-- RuleAIPlayer #red
-MeasuredPlayer <|-- RuleAIPlayer #red
+Player <|-- AIRulePlayer #red
+MeasuredPlayer <|-- AIRulePlayer #red
 
 'relations
 MeasuredPlayer o- PlayerStats #red
-StatisticsController o- GameStats #red
-StatisticsCollector ..> PlayerStats #red:uses
-StatisticsCollector ..> GameStats  #red:uses
-PlayRunner - StatisticsCollector #red
-PlayController - StatisticsCollector #red
+StatisticsController o- PlayStats #red
+PlayStats .> PlayerStats #red:uses
+StatisticsCollector ..> PlayStats #red:uses
+StatisticsController ..> MeasuredPlayer #red:uses
+StatisticsController ..> PlayerStats #red:uses
+PlayRunner o- StatisticsCollector #red
+PlayRunner o- PlayController  #red
 
 
 'show and hide
@@ -163,8 +168,9 @@ hide twixt.board.Rules
 show twixt.player.MeasuredPlayer members
 show twixt.statistics.PlayerStats members
 show twixt.statistics.StatisticsCollector members
-show twixt.statistics.GameStats members
+show twixt.statistics.PlayStats members
 show twixt.play.StatisticsController members
+show twixt.runner.PlayRunner members
 
 ' inheritance
 Board <|-- TestBoard

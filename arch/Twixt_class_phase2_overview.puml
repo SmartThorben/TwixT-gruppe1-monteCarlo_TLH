@@ -122,10 +122,9 @@ class twixt.statistics.PlayStats #line:red{
 }
 
 abstract class twixt.player.MeasuredPlayer #line:red{
--_stats:PlayerStats
--_start_timing()
--_end_timing()
-+getStatistics():PlayerStats
++stats:PlayerStats
+-_start_measurement()
+-_end_measurement()
 }
 
 class twixt.statistics.StatisticsCollector #line:red{
@@ -144,11 +143,13 @@ abstract class twixt.play.StatisticsController #line:red
 +get_statistics():play_stats:PlayStats
 }
 class twixt.player.AIRulePlayer #line:red
+class twixt.player.MeasuredAIRulePlayer #line:red
 
 'inheritance
 PlayController --|> StatisticsController #red
-Player <|-- AIRulePlayer #red
-MeasuredPlayer <|-- AIRulePlayer #red
+AIRulePlayer--|> Player #red
+MeasuredAIRulePlayer --|> AIRulePlayer #red
+MeasuredAIRulePlayer --|> MeasuredPlayer #red
 
 'relations
 MeasuredPlayer o- PlayerStats #red
@@ -159,6 +160,7 @@ StatisticsController ..> MeasuredPlayer #red:uses
 StatisticsController ..> PlayerStats #red:uses
 PlayRunner o- StatisticsCollector #red
 PlayRunner o- PlayController  #red
+PlayerFactory ..> MeasuredAIRulePlayer:creates
 
 
 'show and hide

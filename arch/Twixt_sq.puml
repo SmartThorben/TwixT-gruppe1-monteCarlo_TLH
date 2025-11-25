@@ -22,9 +22,17 @@ create "Spieler\nschwarz" as s_b order 5
 cont -> s_b: erzeuge(typ_schwarz,farbe,testbrett_schwarz)
 'cont -> model: registriere Spieler schwarz
 
-'newpage
+newpage
  == Zug rot ==
+ cont -> model: Zug rot möglich?
+ return ja/nein
+ alt nein
+    cont -> ui: kein Zug möglich
+    cont -> cont: Spiel beenden
+ end
+
  cont -> ui: nächster Spieler\nam Zug (rot)
+newpage
 alt rot menschlicher Spieler
     loop Verbindungen entfernen, kann entfallen
         ui -> cont: merke lösche Verbindung x
@@ -51,9 +59,8 @@ alt rot menschlicher Spieler
     end
     ui-> cont: Zug fertig
 end
-
+newpage
 cont -> s_r: gib Zug
-s_r -> s_r: ermittle Zug
 alt maschineller Spieler
   loop alle Verbindungen
     s_r-> tb_r: entferne Verbindungen
@@ -66,7 +73,9 @@ alt maschineller Spieler
       return ok/nok
   end loop
 end
+s_r -> s_r: ermittle Zug
 s_r --> cont: Zug
+newpage
 cont -> model : setze Zug
 return ok/nok
 cont -> s_r: synchronisiere test-board
@@ -77,9 +86,10 @@ cont -> ui: update Spielfeldansicht
 cont -> model: teste Spiel zu Ende?
 return Ausgang
 alt gewonnen oder kein Zug mehr möglich
-    cont -> ui: rot gewonnen oder\nkein Zug möglich
+    cont -> ui: rot gewonnen
     cont -> cont: Spiel beenden
 end
+
  == Zug schwarz ==
  cont -> ui: nächster Spieler\nam Zug (schwarz)
 

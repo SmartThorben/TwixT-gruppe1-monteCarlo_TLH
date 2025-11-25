@@ -1,2 +1,2 @@
-pylint
-pytest
+matplotlib==3.10.7
+pytest==9.0.1

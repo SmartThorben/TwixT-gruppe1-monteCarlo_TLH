@@ -15,7 +15,7 @@ fi
 # shellcheck disable=SC1091
 source venv/bin/activate
 
-python3 -m pip install --upgrade pip setuptools build twine pip-tools
+python3 -m pip install --upgrade pip==25.2 setuptools build twine pip-tools
 
 pip-compile --output-file=requirements.txt requirements.in
 python3 -m pip install -r requirements.txt

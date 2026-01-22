@@ -42,6 +42,90 @@ University of Hagen, Germany}
 \includegraphics[width=0.9\linewidth]{phase2_architecture_drawio.pdf}
 \end{frame}
 
+\begin{frame}{MinimaxPlayer – Aufgabe \& Ablauf}
+\begin{itemize}
+  \item \textbf{Rolle:} KI-Spieler mit Minimax-Suche für TwixT
+  \item \textbf{Ziel:} besten Zug für die eigene Farbe bestimmen
+  \item \textbf{Simulation:} Züge werden auf einem \textbf{TwixtTestBoard} getestet
+  \item \textbf{Bewertung:} Blattknoten werden mit \textbf{EvaluationFunction} bewertet
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Ablauf (vereinfacht):}
+\begin{itemize}
+  \item freie Züge heuristisch sortieren
+  \item Züge simulieren und sofort auf Gewinn prüfen
+  \item rekursive Minimax-Suche bis Tiefe $d$
+  \item besten Zug auswählen und ausführen
+\end{itemize}
+\end{frame}
+
+\begin{frame}{MinimaxPlayer - Effizienz \& Korrektheit}
+\begin{itemize}
+  \item \textbf{Alpha-Beta-Pruning:} schneidet unnötige Teilbäume ab
+  \item \textbf{Move Ordering:} gute Züge zuerst $\Rightarrow$ mehr Cutoffs
+  \item \textbf{Immediate Win Detection:} Gewinn wird direkt nach Zug erkannt
+  \item \textbf{Inkrementelle Simulation:}
+    \begin{itemize}
+      \item schnelle Tests mit minimalen Board-Änderungen
+      \item exakte Rücknahme aller Änderungen
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.3cm}
+\centering
+\textit{Ergebnis: korrekte Minimax-Entscheidungen bei deutlich reduzierter Suchzeit}
+\end{frame}
+
+\begin{frame}{MinimaxPlayer: Move Ordering - Motivation}
+\begin{itemize}
+  \item \textbf{Grundannahme:} das Spiel wird nicht sofort entschieden
+  \item Ziel: \textbf{gute Züge möglichst früh} untersuchen
+  \item frühe Alpha-/Beta-Schranken $\Rightarrow$ maximale Cutoffs
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Umsetzung im MinimaxPlayer:}
+\begin{itemize}
+  \item initiale Zufallskomponente (vermeidet deterministische Muster)
+  \item heuristische Priorisierung:
+    \begin{itemize}
+      \item Nähe zum letzten Zug
+      \item strukturell relevante Positionen
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.3cm}
+\centering
+\textit{Move Ordering verändert nicht das Ergebnis – nur die Laufzeit}
+\end{frame}
+
+\begin{frame}{Dijkstra-Distance Evaluation}
+\begin{itemize}
+  \item \textbf{Idee:} Bewertung über minimale Verbindungskosten zwischen den Zielrändern
+  \item Modellierung des Bretts als \textbf{Graph} (Knoten = Felder, Kanten = Springerzüge)
+  \item Kürzester Pfad wird mit \textbf{Dijkstra} berechnet
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Kostenmodell:}
+\begin{itemize}
+  \item eigenes Peg-Feld: Kosten $0$
+  \item freies Feld: Kosten $1$
+  \item gegnerisches Feld: Kosten $\infty$ (blockiert)
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Evaluationswert:}
+\[
+\text{score} = \text{Distanz(Gegner)} - \text{Distanz(Eigener Spieler)}
+\]
+
+\centering
+\textit{Kleinere eigene Distanz $\Rightarrow$ bessere Position}
+\end{frame}
+
+
 \end{document}
 
 

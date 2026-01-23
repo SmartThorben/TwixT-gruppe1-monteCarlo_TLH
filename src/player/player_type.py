@@ -9,6 +9,8 @@ class PlayerType(Enum):
     """
     HUMAN = 0
     RANDOM = 1
+    AIRULE = 2
+    @staticmethod
 
     @property
     def as_char(self):
@@ -17,6 +19,8 @@ class PlayerType(Enum):
                 return "H"
             case 1:
                 return "R"
+            case 2:
+                return "M"
 
     @staticmethod
     def to_player_type(pt) -> Optional["PlayerType"]:

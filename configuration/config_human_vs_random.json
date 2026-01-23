@@ -1,0 +1,9 @@
+{
+  "name": "Human vs Random",
+  "size": 6,
+  "max_turns": 100,
+  "enable_ui": true,
+  "games": 1,
+  "red_player_type": "human",
+  "black_player_type": "random"
+}

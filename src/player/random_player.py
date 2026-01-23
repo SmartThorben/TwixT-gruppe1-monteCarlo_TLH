@@ -1,18 +1,19 @@
 import random
 
-from src.board.test_board import TestBoard
-from src.player.abstract_player import Player
-from src.player.move import Move
-from src.player.player_color import PlayerColor
+from .abstract_player import Player
+from .move import Move
+from .player_color import PlayerColor
+from .player_type import PlayerType
+from ..twixt_board.abstract_twixt_test_board import TwixtTestBoard
 
 
 class RandomPlayer(Player):
     """ Automatic player that places pegs randomly and creates all possible links."""
 
-    def __init__(self, color: PlayerColor, board: TestBoard) -> None:
+    def __init__(self, color: PlayerColor, board: TwixtTestBoard) -> None:
         """ Setup of a new random player with the given color."""
 
-        super().__init__(color, board)
+        super().__init__(color, PlayerType.RANDOM,board)
 
         self._pegs = []
 
@@ -30,15 +31,15 @@ class RandomPlayer(Player):
 
         peg_position_found = False
         new_peg = None
-        if not self._test_board.move_possible():
+        if not self._twixt_test_board.move_possible(self._color):
             raise RuntimeError(f"No possible move, since no peg can be set for player {self._color.name}")
 
         while not peg_position_found:
-            x = random.randrange(self._test_board.size)
-            y = random.randrange(self._test_board.size)
+            x = random.randrange(self._twixt_test_board.size)
+            y = random.randrange(self._twixt_test_board.size)
             new_peg = (x, y)
 
-            peg_position_found = self._test_board.set_peg(new_peg)
+            peg_position_found = self._twixt_test_board.set_peg(new_peg, self._color)
 
         # add new peg to own pegs
         self._pegs.append(new_peg)
@@ -47,10 +48,9 @@ class RandomPlayer(Player):
 
         add_links = []
         for i in range(len(self._pegs)):
-            fist_peg = self._pegs[i]
+            first_peg = self._pegs[i]
             for second_peg in self._pegs[i + 1:]:
-                link = (fist_peg, second_peg)
-                if self._test_board.add_link(link):
-                    add_links.append(Player._position_tupel_to_tupel(link))
+                if self._twixt_test_board.add_link(first_peg, second_peg, self._color):
+                    add_links.append(Player._position_tupel_to_tupel((first_peg, second_peg)))
 
         return Move(self._color.as_char, new_peg, links_to_add=add_links)

@@ -1,3 +1,7 @@
 venv/
 __pycache__
+.vscode/
 .idea/
+out/
+.run/
+tests/statistics/tests_out/

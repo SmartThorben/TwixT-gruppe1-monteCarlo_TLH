@@ -4,17 +4,21 @@ from unittest.mock import Mock, patch
 
 from src.board.model_board import ModelBoard
 from src.board.test_board import TestBoard
+from src.network.combined_network_model_board import CombinedNetworkModelBoard
+from src.network.combined_network_test_board import CombinedNetworkTestBoard
 from src.player.move import Move
 from src.player.player_color import PlayerColor
+from src.player.player_type import PlayerType
 from src.player.random_player import RandomPlayer
-from src.player.test_board_facade import TestBoardFacade
+from src.twixt_board.abstract_twixt_test_board import TwixtTestBoard
+from src.twixt_board.twixt_board_factory import TwixtBoardFactory
 
 
 class TestRandomPlayerMockBoardOnly(unittest.TestCase):
     def setUp(self) -> None:
-        board = Mock(spec=TestBoardFacade)
-        board.size = 24
-        self._player = RandomPlayer(PlayerColor.BLACK, board)
+        board = TestBoard(ModelBoard())
+        network_board = TwixtBoardFactory.create_test(TwixtBoardFactory.create_model("network",24))
+        self._player = RandomPlayer(PlayerColor.BLACK,network_board)
 
     def test_no_create_random_player_without_color(self):
         with self.assertRaises(TypeError):
@@ -22,7 +26,8 @@ class TestRandomPlayerMockBoardOnly(unittest.TestCase):
 
     def test_create_random_player_with_color(self):
         self.assertEqual(self._player._color, PlayerColor.BLACK)
-        self.assertIsInstance(self._player._test_board, TestBoardFacade)
+        self.assertEqual(self._player.player_type, PlayerType.RANDOM)
+        self.assertIsInstance(self._player._twixt_test_board, TwixtTestBoard)
         self.assertEqual(len(self._player._pegs), 0)
 
     def test_sync_test_board(self):
@@ -34,8 +39,8 @@ class TestRandomPlayerMockBoardOnly(unittest.TestCase):
         self.assertEqual(move.player_color_char, PlayerColor.BLACK.as_char)
         self.assertIsInstance(move.position_of_peg, tuple)
         x, y = move.position_of_peg
-        self.assertLess(x, self._player._test_board.size)
-        self.assertLess(y, self._player._test_board.size)
+        self.assertLess(x, self._player._twixt_test_board.size)
+        self.assertLess(y, self._player._twixt_test_board.size)
         self.assertGreaterEqual(x, 0)
         self.assertGreaterEqual(y, 0)
         self.assertEqual(len(self._player._pegs), 1)
@@ -47,9 +52,9 @@ class TestRandomPlayerMockBoardOnly(unittest.TestCase):
         move = self._player.get_move()
         self.assertLessEqual(len(move.links_to_add), 1)
 
-    @patch('src.player.test_board_facade.TestBoardFacade.move_possible')
-    def test_throws_if_no_move_possible(self, move_possible_mock):
-        move_possible_mock.return_value = False
+    def test_throws_if_no_move_possible(self):
+        self._player._twixt_test_board = Mock(spec=TwixtTestBoard)
+        self._player._twixt_test_board.move_possible.return_value = False
         with self.assertRaises(RuntimeError):
             self._player.get_move()
 
@@ -58,7 +63,8 @@ class TestRandomPlayerMockRandom(unittest.TestCase):
 
     def setUp(self) -> None:
         self._board_size = 7
-        self._player = RandomPlayer(PlayerColor.BLACK, TestBoard(ModelBoard(self._board_size)))
+        network_test_board = TwixtBoardFactory.create_test(TwixtBoardFactory.create_model("network",self._board_size))
+        self._player = RandomPlayer(PlayerColor.BLACK, network_test_board)
 
     def _assertEqualMove(self, move_test: Move, move_expected: Move):
         self.assertEqual(move_expected.player_color_char, move_test.player_color_char, "wrong player_color_char")
@@ -107,12 +113,12 @@ class TestRandomPlayerMockRandom(unittest.TestCase):
 
         # setup test board & player
 
-        test_board = TestBoard(ModelBoard(self._board_size))
-        self.assertTrue(test_board.set_peg(1, 1, PlayerColor.RED.as_bool))
-        self.assertTrue(test_board.set_peg(2, 3, PlayerColor.RED.as_bool))
-        self.assertTrue(test_board.add_link(1, 1, 2, 3, PlayerColor.RED.as_bool))
+        network_test_board = TwixtBoardFactory.create_test(TwixtBoardFactory.create_model("network",self._board_size))
+        self.assertTrue(network_test_board.set_peg((1, 1), PlayerColor.RED))
+        self.assertTrue(network_test_board.set_peg((2, 3), PlayerColor.RED))
+        self.assertTrue(network_test_board.add_link((1,1),(2, 3), PlayerColor.RED))
 
-        player = RandomPlayer(PlayerColor.BLACK, test_board)
+        player = RandomPlayer(PlayerColor.BLACK, network_test_board)
 
         # first black peg
         move = player.get_move()
@@ -125,8 +131,7 @@ class TestRandomPlayerMockRandom(unittest.TestCase):
         self._assertEqualMove(move, move_expected)
 
         # remove red link so link between fist and second peg allowed
-        self.assertTrue(test_board.remove_link(1, 1, 2, 3, PlayerColor.RED.as_bool))
-
+        self.assertTrue(network_test_board.remove_link((1,1),(2, 3), PlayerColor.RED))
         move = player.get_move()
         move_expected = Move('B', (4, 4), [], [(0, 2, 2, 1)])
         self._assertEqualMove(move, move_expected)

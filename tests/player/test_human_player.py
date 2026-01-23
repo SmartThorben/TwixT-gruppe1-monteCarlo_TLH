@@ -1,27 +1,32 @@
 import unittest
-from unittest.mock import Mock
 
+from src.board import TestBoard, ModelBoard
+from src.network.combined_network_model_board import CombinedNetworkModelBoard
+from src.network.combined_network_test_board import CombinedNetworkTestBoard
 from src.player.abstract_player import Player
 from src.player.human_player import HumanPlayer
 from src.player.player_color import PlayerColor
-from src.player.test_board_facade import TestBoardFacade
+from src.player.player_type import PlayerType
+from src.twixt_board.abstract_twixt_test_board import TwixtTestBoard
+from src.twixt_board.twixt_board_factory import TwixtBoardFactory
 
 
 class TestHumanPlayer(unittest.TestCase):
     def setUp(self) -> None:
-        board = Mock(spec=TestBoardFacade)
-        self.player = HumanPlayer(PlayerColor.BLACK, board)
+        board = TwixtBoardFactory.create_test(TwixtBoardFactory.create_model("board",24))
+        network_board = TwixtBoardFactory.create_test(TwixtBoardFactory.create_model("network",24))
+        self.player = HumanPlayer(PlayerColor.BLACK, network_board)
 
     def _setup_test_link(self) -> tuple[tuple[int, int], tuple[int, int]]:
         pos1, pos2 = self._setup_test_pegs()
-        self.assertTrue(self.player._test_board.add_link((pos1, pos2)))
+        self.assertTrue(self.player._twixt_test_board.add_link(pos1, pos2, self.player._color))
         return pos1, pos2
 
     def _setup_test_pegs(self) -> tuple[tuple[int, int], tuple[int, int]]:
         pos1 = (2, 3)
-        self.assertTrue(self.player._test_board.set_peg(pos1))
+        self.assertTrue(self.player._twixt_test_board.set_peg(pos1, self.player._color))
         pos2 = (1, 5)
-        self.assertTrue(self.player._test_board.set_peg(pos2))
+        self.assertTrue(self.player._twixt_test_board.set_peg(pos2, self.player._color))
         return pos1, pos2
 
     def test_no_create_human_player_without_color(self):
@@ -30,7 +35,8 @@ class TestHumanPlayer(unittest.TestCase):
 
     def test_create_human_player_with_color(self):
         self.assertEqual(self.player._color, PlayerColor.BLACK)
-        self.assertIsInstance(self.player._test_board, TestBoardFacade)
+        self.assertEqual(self.player.player_type, PlayerType.HUMAN)
+        self.assertIsInstance(self.player._twixt_test_board, TwixtTestBoard)
 
         self.assertEqual(len(self.player._add_links), 0)
         self.assertEqual(len(self.player._remove_links), 0)
@@ -122,9 +128,9 @@ class TestHumanPlayer(unittest.TestCase):
         link1 = (pos1, pos2)
 
         pos3 = (6, 7)
-        self.assertTrue(self.player._test_board.set_peg(pos3))
+        self.assertTrue(self.player._twixt_test_board.set_peg(pos3, self.player._color))
         pos4 = (5, 9)
-        self.assertTrue(self.player._test_board.set_peg(pos4))
+        self.assertTrue(self.player._twixt_test_board.set_peg(pos4, self.player._color))
 
         link2 = (pos3, pos4)
         pos = (5, 5)

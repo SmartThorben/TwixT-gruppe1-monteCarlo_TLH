@@ -1,0 +1,12 @@
+' playcontroller
+UI <--> PlayController
+PlayController o- "2" Player
+ModelBoard "1" o-- PlayController: Beobachter
+ModelBoard --o PlayController
+PlayController ..> PlayerFactory : uses
+
+'player board
+TestBoard -o "1" Player
+
+
+

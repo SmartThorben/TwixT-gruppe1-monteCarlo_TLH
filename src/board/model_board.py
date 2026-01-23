@@ -26,7 +26,7 @@ class ModelBoard(Board):
     def notify_observer(self) -> None:
         """Notify the observer (PlayController) of changes"""
         if self.observer:
-            self.observer.update(self)
+            self.observer.update()
 
     # --------------------------------------------------------
     # 3. SPIELZUG

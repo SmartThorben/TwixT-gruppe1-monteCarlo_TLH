@@ -19,7 +19,7 @@
     * Das eigentliche Spiel, in dem die beiden Spieler, rot und schwarz, abwechselnd Züge setzen, bis einer gewonnen hat
       oder kein Zug mehr möglich ist.
 * Ein Diagramm der wichtigsten Klassen, die sich hieraus ableiten, findet man
-  hier: [Twixt_class.puml](Twixt_class.puml).
+  hier: [Twixt_class.puml](class_diagrams/Twixt_class_phase1.puml).
   Da Phyton keine Interfaces kennt, wurden stattdessen abstrakte Klassen verwendet.
 
 # Erweiterungen Phase 2 und Vorbereitung  Phase 3
@@ -37,6 +37,22 @@ bisherigen Spiel:
   ein eigenes Modul an
 * Der AI Spieler aus Phase 3 muss sowohl trainiert werden, als auch mit UI funktionieren. Außerdem muss der in Phase
   2 geforderte und später der in Phase 3 ausgewählte Algorithmus implementiert werden.
+* Es sollen für jeden AI Spieler verschiedene Bewertungsfunktionen eingesetzt werden können, die genutzte Funktion und 
+ ggf. deren Parameter müssen in den Statistikdaten festgehalten werden
+
+## Klassendiagramme 
+## Regeln für die Dokumentation
+* Es gibt für jede Phase ein Klassendiagramm `Twixt_class_phase<i>.puml`. Dieses gibt den Rahmen für das Diagramm vor 
+und enthält diagrammweite Formatierungen.
+* Die Klassen für ein Package sind in einem File `<package>_package.puml`, inklusive der ausschließlich paket-internen Beziehungen
+* Die Beziehungen zwischen verschiedenen Packages bzw. Klassen in verschiedenen Paketen sind in `relations.puml` 
+* In den Klassen werden ausschließlich Methoden dokumentiert, die eine Schnittstelle darstellen, d.h. 
+ von einer anderen benutzt werden. Darunter fallen **keine** Methoden, die durch Vererbung weitergegeben 
+ werden und vom Kind intern genutzt werden. Die Methoden werden als public (+) oder package private (~) gekennzeichnet
+* Attribute/properties werden nur dokumentiert, wenn sie eine Schnittstelle darstellen. hier gilt das gleiche wie für Methoden. Zusätzlich werden private Attribute dargestellt, die eine has-Beziehung zu einer anderen Klasse etablieren.
+* Alle anderen innerhalb einer Klasse benötigten Methoden und Attribute werden **nicht dokumentiert**. Diese sollen im Code mit \_ beginnen.
+
+* Erweiterungen aus Phase 2 und 3 werden *nicht*  in den oben beschrieben Files dokumentiert, sondern die Unterschiede in eine File mit dem gleichen Namen wie oben aber der Endung `_phase<i>.puml` statt `.puml`. Dort kann die Klasse angelegt werden und nur die zusätzlichen Methoden/Atribute und Beziehungen. plantuml mischt dann beides korrekt.
 
 ## Werkzeug für Diagramme: Plantuml
 

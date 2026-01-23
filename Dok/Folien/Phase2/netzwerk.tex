@@ -1,0 +1,142 @@
+%%% Choose between 16:9 and 4:3 format by commenting out/uncommenting one of the following lines:
+\documentclass[aspectratio=169]{beamer} % 16:9
+% \documentclass{beamer} % 4:3
+
+%=========================================================================================================================
+
+\usepackage[ngerman]{babel}     % English language
+\usepackage[latin1,utf8]{inputenc}   % Input encoding
+\usepackage{tikz}               % For creating graphics
+\usepackage{url}                % For including urls
+\usepackage{tabularx}           % For better tables
+
+\usetheme{aig}                  % Set beamer theme
+
+%=========================================================================================================================
+\title{AIG Beamer Template}
+
+\author[S. Author]{Some Author}
+\institute{Artificial Intelligence Group,\\
+University of Hagen, Germany}
+\date{\today}
+%=========================================================================================================================
+\logo{\includegraphics[width=3cm]{../figures/logoaig2025_transparent.png}}
+%=========================================================================================================================
+
+\begin{document}
+
+%=========================================================================================================================
+
+%\begin{frame}
+%  \titlepage
+%\end{frame}
+\nologo
+%
+%\section{Section}
+%
+%\begin{frame}{Blocks}
+%    \begin{block}{Block}
+%        This is a regular block.
+%        \begin{itemize}
+%            \item This is an item in a block.
+%        \end{itemize}
+%    \end{block}
+%
+%    \begin{alertblock}{Block}
+%        This is an alert block.
+%        \begin{itemize}
+%            \item This is an item in an alert block.
+%        \end{itemize}
+%    \end{alertblock}
+%
+%    \begin{exampleblock}{Block}
+%        This is an example block.
+%        \begin{itemize}
+%            \item This is an item in an example block.
+%        \end{itemize}
+%    \end{exampleblock}
+%\end{frame}
+%
+%
+%\subsection{Subsection}
+%
+%\begin{frame}{Highlighting Text}
+%    We can \highlight{highlight} text. There are also a \darkhighlight{darker} option, and a \yellowhighlight{yellow} option.\\
+%    The same options are also available in math mode: $\mathhighlight{a} + \darkmathhighlight{b} = \yellowmathhighlight{c}$
+%\end{frame}
+%
+%
+%\appendix
+%
+%\section{Appendix}
+%
+%\begin{frame}{Appendix}
+%    This is an appendix.
+%    \begin{itemize}
+%        \item Page numbers start from the beginning.
+%    \end{itemize}
+%\end{frame}
+
+\begin{frame}{Netzwerk Basis}
+ \frametitle{Spielbrett auf Netzwerkbasis}
+    \begin{columns}[c]
+        \column{0.70\textwidth}
+        \begin{itemize}
+            \item Mögliche Züge sind für jeden Spieler in einen Netzwerk abgebildet (Moesker 2009):
+            \begin{itemize}
+                \item Knoten sind die erlaubten oder besetzen Steinpositionen
+                \item Kanten sind die erlaubten oder gesetzen Verbindungen
+                \item binäre Kantengewichte: 0 gesetzt, 1 möglich
+                \item Quelle und Ziel sind mit den beiden zu verbindenden Ränder durch
+                (gedacht gesetzte Verbindungen) verbunden
+            \end{itemize}
+            \item Das Netzwerk wird über Adjazenzlisten dargestellt
+            \item Quell- und Zielrand-, gesetze Stein- und freie Positionen, sowie gesetzte Verbindungen werden
+            zusätzlich als Mengen mitgeführt (Performance für Anpassung der Netze bei Zügen und Minimax)
+            \item Nachteil: Komplexe Anpassung bei jeder Positionsveränderung
+        \end{itemize}
+    \column{0.30\textwidth}
+        \begin{figure}
+       \centering
+       \includegraphics[scale=0.2]{Moesker_combined_net.png}
+       {\tiny aus Moesker 2009: Spielbrett und Netzwerk}
+        \end{figure}
+    \end{columns}
+\end{frame}
+\begin{frame}
+     \frametitle{Nutzung des Netzwerks in der Stellungsbewertung: ,,Shortest Rest''}
+         \begin{columns}[c]
+        \column{0.70\textwidth}
+        \begin{itemize}
+            \item \highlight{Idee:} Stellungsbewertung pro Spieler nach bis zum Gewinn fehlenden, erlaubten Verbindungen. Gesamtbewertung als Differenz (Moesker 2009).
+            \item Umsetzung: Finden der kürzesten Verbindung im Netzwerk vom Quell- zum Zielrand mittels 0-1-Breitensuche. Gesetzte Verbindungen sind kostenlos, mögliche haben Kosten 1.
+            \item Die leicht modifizierte Breitensuche hat optimale Laufzeit für Graphen mit binären Gewichten und ist zyklensicher und einfach zu implementieren.
+            \item Verbotene Züge beeinflussen die Bewertung nicht (Richtigkeit und Geschwindigkeit), da sie ausgeschlossen sind
+        \end{itemize}
+    \column{0.30\textwidth}
+        \begin{figure}
+       \centering
+       \includegraphics[scale=0.05]{net-path.drawio}
+       {\tiny Pfad mit Bewertung 5}
+        \end{figure}
+    \end{columns}
+\end{frame}
+\begin{frame}
+    \frametitle{Ausnutzung des Netzwerks für die Sortierung: ,,Connectivity''}
+    \begin{columns}[c]
+        \column{0.70\textwidth}
+         \begin{itemize}
+            \item \highlight{Idee:} Züge mit setzen eines Steins in Springerdistanz zu bereits gesetzten Steinen werden zuerst probiert, da eine zusätzliche Verbindung häufig zu einer verbesserten Position führt.
+            \item Die Adjazenzlisten der gesetzten Steine liefern erlaubte, unverbundene Positionen, die
+            vor anderen Positionen priorisiert werden
+            \item Die Menge der gesetzten Steine ist in der Regel klein gegenüber den möglichen Steinpositionen und die Adjazentlisten kennen die erlaubten Nachbarn im Springerabstand (schnell, einfach zu implementieren).
+        \end{itemize}
+            \column{0.30\textwidth}
+        \begin{figure}
+       \centering
+       \includegraphics[scale=0.05]{net-connectivity.drawio}
+       {\tiny Priorisierte Steinpositionen (grün)}
+        \end{figure}
+    \end{columns}
+\end{frame}
+\end{document}

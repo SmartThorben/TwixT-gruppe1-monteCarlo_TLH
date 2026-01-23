@@ -1,0 +1,52 @@
+class twixt.play.PlayController{
++ {static} DEFAULT_BOARD_SIZE: int = 24
++ {static} DEFAULT_PLAYER_CONFIG: list
++ initialized: bool
++ enable_ui: bool
++ initialize(size: int, player_configs): None
++ run(max_turns: int): Optional[PlayerColor]
++ update(board: ModelBoard): None
++ notify_ui(board: ModelBoard): None
++ notify_players(board: ModelBoard): None
+}
+
+abstract class twixt.play.SetupController {
++ red_player: Player
++ black_player: Player
++ setup_board(size: int): None
++ create_players(player_configs, board: ModelBoard): None
++ setup_ui(ui: UI): None
++ setup_observers(): None
+}
+
+abstract class twixt.play.HumanInputController{
++ current_player: Player
++ prompt_human_move(ui: UI, player: HumanPlayer): Move
++ set_game_over(ui: UI, next_player: PlayerColor): None
++ save_remove_link(link: Tuple): bool
++ save_add_link(link: Tuple): bool
++ save_set_peg(position: Tuple): bool
++ move_done(): None
+}
+
+'inheritance
+PlayController --|> HumanInputController
+PlayController --|> SetupController
+
+!ifndef WHOLE_DIAGRAM
+note top of twixt.play.PlayController
+    Zentraler Observer und Koordinator.
+    Verwaltet ModelBoard, UI und Player Updates.
+    Unterstützt headless (non-UI) Gameplay.
+end note
+
+note top of twixt.play.SetupController
+    Handhabt Setup und Initialisierung des Spiels.
+    Verwaltet Observer-Beziehungen zwischen ModelBoard, UI und Players.
+end note
+
+note top of twixt.play.HumanInputController
+    Abstraktes Interface für Komponenten die 
+    Human Input Handling bereitstellen.
+end note
+!endif

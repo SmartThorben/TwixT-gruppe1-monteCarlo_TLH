@@ -19,6 +19,11 @@ class PlayerColor(Enum):
             case 1:
                 return "R"
 
+    @property
+    def other_player(self) -> "PlayerColor":
+        """ Get the opposite color. """
+        return PlayerColor.RED if self == PlayerColor.BLACK else PlayerColor.BLACK  
+
     @staticmethod
     def from_char(c):
         """ Create a PlayerColor from a character representation, B for black and R for red."""
@@ -48,3 +53,7 @@ class PlayerColor(Enum):
     def as_bool(self):
         """ Boolean representation of a color, False for black and True for red."""
         return self.value == PlayerColor.RED.value
+
+    @staticmethod
+    def from_bool(is_red:bool):
+        return PlayerColor.RED if is_red else PlayerColor.BLACK

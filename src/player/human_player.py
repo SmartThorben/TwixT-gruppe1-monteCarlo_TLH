@@ -1,55 +1,59 @@
-from src.board.test_board import TestBoard
-from src.player.abstract_player import Player
-from src.player.move import Move
-from src.player.player_color import PlayerColor
+from .abstract_player import Player
+from .move import Move
+from .player_color import PlayerColor
+from ..twixt_board.abstract_twixt_test_board import TwixtTestBoard
+from ..twixt_board.twixt_board_data_structures import position
 
 
 class HumanPlayer(Player):
     """ Proxy player for a human player, that inputs the actions within a move via the user interface
 
-        The class has to collect these actions while ensuring the correct order i. e. removing links before setting
+        The class has to collect these actions while ensuring the correct order i.e. removing links before setting
         a peg and setting a peg before adding links and finishing the move.
      """
 
-    def __init__(self, color: PlayerColor, board: TestBoard):
+    def __init__(self, color: PlayerColor, board: TwixtTestBoard):
         """ Setup of a new player that uses the UI for input of actions with the given color. """
 
-        super().__init__(color, board)
+        from src.player.player_type import PlayerType
+        super().__init__(color, PlayerType.HUMAN, board)
+        self._new_peg_position: position | None = None
+        self._peg_set = False
 
         self._reset()
 
-    def save_remove_link(self, link: tuple[tuple[int, int], tuple[int, int]]) -> bool:
+    def save_remove_link(self, link: tuple[position,position]) -> bool:
         """ Add a link to the list of links that are to be removed in the next move
 
          This is only allowed, if no peg was added yet and the link can be removed from the test_board.
          """
-
-        if not self._peg_set and self._test_board.remove_link(link):
+        peg1,peg2 = link
+        if not self._peg_set and self._twixt_test_board.remove_link(peg1, peg2, self._color):
             self._remove_links.append(Player._position_tupel_to_tupel(link))
             return True
 
         return False
 
-    def save_add_link(self, link: tuple[tuple[int, int], tuple[int, int]]) -> bool:
+    def save_add_link(self, link: tuple[position, position]) -> bool:
         """ Add a link to the list of links that are to be added in the next move
 
         This is only allowed, if a peg was already added and the link can be added to the test_board.
         """
-
-        if self._peg_set and self._test_board.add_link(link):
+        peg1,peg2 = link
+        if self._peg_set and self._twixt_test_board.add_link(peg1, peg2, self._color):
             self._add_links.append(Player._position_tupel_to_tupel(link))
             return True
 
         return False
 
-    def save_set_peg(self, position: tuple[int, int]) -> bool:
+    def save_set_peg(self, pos: position) -> bool:
         """ Add a peg for the next move
 
          This is only allowed, if no peg was added yet and the peg can be set on the test_board.
          """
 
-        if not self._peg_set and self._test_board.set_peg(position):
-            self._new_peg_position = position
+        if not self._peg_set and self._twixt_test_board.set_peg(pos, self._color):
+            self._new_peg_position = pos
             self._peg_set = True
             return True
 

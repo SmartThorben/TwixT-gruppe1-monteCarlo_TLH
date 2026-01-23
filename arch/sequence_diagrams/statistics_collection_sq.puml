@@ -1,0 +1,23 @@
+@startuml
+participant collector as "Statistiksammler"
+participant runner as "Schleife über\n mehrere Spiele"
+participant play as "einzelnes Spiel"
+participant mplayer as "gemessener  Gewinner "
+runner -> collector: starte Messung (Spielerparameter(Typname, spezielle Parameter z.B. Baumtiefe), Brettgröße, Anzahl der Spiele
+loop über alle Spiele
+runner -> play: spiele Spiel
+return fertig
+runner -> play: gib Messungen
+    
+alt Spiel mit Gewinn beendet
+    play -> mplayer: gib Messungen
+    return Spielermessungen
+    play -> runner: Spielmessungen(Gewinnertyp, Spielermessungen)
+    runner -> collectior: Spielnummer, Spielmessungen
+else Spiel mit kein Zug mehr möglich beendet
+    play -> runner: leere Spielmessung (None, None)    
+end alt
+runner -> collector: Spielmessung
+end loop
+runner -> collector: Spiele auswerten und speichern
+@enduml

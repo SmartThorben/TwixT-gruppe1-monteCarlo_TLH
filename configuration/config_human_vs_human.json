@@ -1,0 +1,9 @@
+{
+  "name": "Human vs Human",
+  "size": 24,
+  "max_turns": 200,
+  "enable_ui": true,
+  "games": 1,
+  "red_player_type": "human",
+  "black_player_type": "human"
+}

@@ -3,20 +3,27 @@ from . import grid
 from . import simple_click_handler
 from . import link_click_handler
 from . import remove_link_click_handler
-from src.board.model_board import ModelBoard
+from ..board.model_board import ModelBoard
 from matplotlib.collections import LineCollection
 import matplotlib
+
+from ..player.move import Move
+from ..player.player_color import PlayerColor
+from ..twixt_board.abstract_twixt_board_observer import TwixtBoardObserver
+
 matplotlib.use('TkAgg')
 
-class UI:
+class UI():
     def __init__(self, play):
         self._play = play
         #default values
         self._height = 10
         self._width = 10
         self._created = False
-        self._state = {"current_player": 1, "phase": 1, "ax": None, "current_link" : None, "current_pos" : None}
+        self._state = {}
+        self._players = {None: "orange", PlayerColor.RED:"red", PlayerColor.BLACK: "black"}
         self._link_click_handler = link_click_handler.link_click_handler()
+        self._close_callback = None
         self.create()
 
 
@@ -28,7 +35,7 @@ class UI:
             self._created = False
             plt.close()
         plt.rcParams['keymap.save'] = ()
-        self._state = {"current_player": 1, "phase": 1, "ax": None, "current_link": None, "current_pos": None}
+        self._state = {"current_player": PlayerColor.RED, "phase": 1, "ax": None, "current_link": None, "current_pos": None}
         self._fig = plt.figure(figsize=(self._width, self._height))
         self._ax = self._fig.add_subplot()
         self._state["ax"] = self._ax
@@ -51,10 +58,10 @@ class UI:
     holding current player pegsGraph and linksGraph information for plotting
     """
     def _init_state(self):
-        colors = ["orange","red", "black"]
+        colors = self._players
         self._state["prompt"] = False
-        (self._state["tempSelection"],) = self._ax.plot([], [], "s", color=colors[0], markersize=10)
-        for player in range(1,3):
+        (self._state["tempSelection"],) = self._ax.plot([], [], "s", color=colors[None], markersize=10)
+        for player in self._players:
             if player not in self._state.keys():
                 self._state[player] = {}
             if "pegs" not in self._state[player].keys():
@@ -87,34 +94,91 @@ class UI:
     OnClose event function, closes current plot and sets created to False.
     """
     def _on_close(self, event):
-        plt.close()
+        if not self._created:
+            return  # Already closed
+            
         self._created = False
+        
+        # Trigger all registered close callbacks
+        if self._close_callback:
+            self._close_callback()
+        
+        # Properly close the figure by removing it from matplotlib's manager
+        # WITHOUT calling destroy, to prevent double-destroy in atexit
+        try:
+            import matplotlib._pylab_helpers as pylab_helpers
+            
+            # Manually remove this figure from the manager dictionary
+            # so atexit won't try to destroy it again
+            fig_num = self._fig.number
+            if fig_num in pylab_helpers.Gcf.figs:
+                manager = pylab_helpers.Gcf.figs.pop(fig_num)
+                # Disconnect the manager's close event
+                if hasattr(manager, "_cidgcf"):
+                    manager.canvas.mpl_disconnect(manager._cidgcf)
+            
+            # Now close the figure normally (this closes the window)
+            plt.close(self._fig)
+        except Exception as e:
+            # Fallback: just close the figure
+            try:
+                plt.close(self._fig)
+            except Exception:
+                pass
 
     """
-    Updates the UI state based from a ModelBoard and redraws the graphs.
+    Register a callback to be called when the UI window is closed.
     """
-    def update(self, board : ModelBoard):
-        self.update_view(board)
+    def register_close_callback(self, callback):
+        """
+        Register a callback function to be invoked when the UI window closes.
+        
+        Args:
+            callback: A callable that takes no arguments
+        """
+        self._close_callback = callback
 
-    def update_view(self, board : ModelBoard):
+
+    def update_view_from_twixt_model(self, pegs, links):
         plt.pause(0.0016)
         if self._created:
-            for player in range(1,3):
+            for player in self._players.keys():
                 self._state[player]["pegs"] = []
                 self._state[player]["links"] = []
-            for x in range(0, board.size):
-                for y in range(0, board.size):
-                    if(board.pegs[x][y] != None and True == board.pegs[x][y]):
-                        self._state[1]["pegs"].append((x,y))
-                    if (board.pegs[x][y] != None and False == board.pegs[x][y]):
-                        self._state[2]["pegs"].append((x, y))
-            for link in board.links:
-                    p = 2
-                    if link[4]:
-                        p = 1
-                    self._state[p]["links"].append([(link[0],link[1]),(link[2],link[3])])
+
+            for player in self._players.keys():
+                if player is not None:
+                    for p in pegs[player]:
+                        self._state[player]["pegs"].append(p)
+                    for link in links[player]:
+                        self._state[player]["links"].append(list(link))
             self._redraw()
 
+    # """
+    # Updates the UI state based from a ModelBoard and redraws the graphs.
+    # """
+    # def update(self, board : ModelBoard):
+    #     self.update_view(board)
+    #
+    # def update_view(self, board : ModelBoard):
+    #     plt.pause(0.0016)
+    #     if self._created:
+    #         for player in self._players.keys():
+    #             self._state[player]["pegs"] = []
+    #             self._state[player]["links"] = []
+    #         for x in range(0, board.size):
+    #             for y in range(0, board.size):
+    #                 if(board.pegs[x][y] != None and True == board.pegs[x][y]):
+    #                     self._state[PlayerColor.RED]["pegs"].append((x,y))
+    #                 if (board.pegs[x][y] != None and False == board.pegs[x][y]):
+    #                     self._state[PlayerColor.BLACK]["pegs"].append((x, y))
+    #         for link in board.links:
+    #                 p = PlayerColor.BLACK
+    #                 if link[4]:
+    #                     p = PlayerColor.RED
+    #                 self._state[p]["links"].append([(link[0],link[1]),(link[2],link[3])])
+    #         self._redraw()
+    #
 
     """
     Called if a user interaction is required/awaited.
@@ -185,7 +249,7 @@ class UI:
     Redraw pegs and links on the board.
     """
     def _redraw(self):
-        for player in range(1, 3):
+        for player in [None, PlayerColor.RED, PlayerColor.BLACK]:
             self._state[player]["pegsGraph"].set_data([x for (x, y) in self._state[player]["pegs"]],
                                                       [y for (x, y) in self._state[player]["pegs"]])
             self._state[player]["pegsGraph"].figure.canvas.draw()
@@ -198,7 +262,7 @@ class UI:
     def next_player(self):
         self._state["current_link"] = None
         self._state["current_pos"] = None
-        self._state["current_player"] = 1 if self._state["current_player"] == 2 else 2
+        self._state["current_player"] = PlayerColor.RED if self._state["current_player"] == PlayerColor.BLACK else PlayerColor.BLACK
         self._state["phase"] = 1
 
     def nextPlayer(self):

@@ -1,214 +1,289 @@
+from ..rules.twixt_rules import TwixtRules
+
 class Board:
     """
     Entity: Brett
-    Zentrales Spielfeld des TwixT-Spiels.
-    Verwaltet Spielsteine, Verbindungen und Spiellogik.
+    
+    Das Board verwaltet den kompletten Spielzustand:
+    - Größe, belegte Felder (Pegs), gesetzte Verbindungen (Links)
+    - Konfiguration wie verbotene Felder (Ecken) und Zielkanten
+
+    Mutationen (z. B. Peg setzen, Link hinzufügen) passieren hier im Board.
+    Reine Regeln/Geometrie liegen in `TwixtRules` (zustandslos).
+
     Wird von ModelBoard und TestBoard verwendet oder erweitert.
     """
 
     def __init__(self, size: int = 24):
+        """
+        Erzeugt ein leeres size x size Board.
+
+        Farbkodierung:
+            True  = rot
+            False = schwarz
+            None  = leer
+        """
         self.size = size
-        self.pegs = [[None for _ in range(size)] for _ in range(size)]  # None = leer, True = rot, False = schwarz
+
+        # 2D-Peg-Array (wird von TwixtRules benötigt)
+        self.pegs = [[None for _ in range(size)] for _ in range(size)]
+
+        # Link-Liste
         self.links = []  # (x1, y1, x2, y2, color)
 
+        # Verbotene Felder: die vier Ecken
         self.forbidden = {(0, 0), (0, size - 1), (size - 1, 0), (size - 1, size - 1)}
         self.red_targets = {(x, y) for x in range(size) for y in [0, size - 1]}
         self.black_targets = {(x, y) for x in [0, size - 1] for y in range(size)}
 
+        # Optimierte Strukturen (aus TestBoard übernommen)
+        self.peg_positions = {
+            True: set(),   # Rot
+            False: set()   # Schwarz
+        }
 
-    def in_bounds(self, col: int, row: int) -> bool:
-        return 0 <= col < self.size and 0 <= row < self.size
+        self.free_positions = {
+            True: set(),
+            False: set()
+        }
 
+        # Initialisierung der Sets
+        self._init_sets()
 
     # --------------------------------------------------------
-    # 1. SPIELSTEINE
+    # INITIALISIERUNG DER SETS
     # --------------------------------------------------------
+
+    def _init_sets(self):
+        """Initialisiert peg_positions und free_positions basierend auf pegs."""
+        for x in range(self.size):
+            for y in range(self.size):
+                peg = self.pegs[x][y]
+
+                if peg is None:
+                    # Rot darf NICHT auf schwarze Ränder
+                    if (x, y) not in self.black_targets:
+                        self.free_positions[True].add((x, y))
+
+                    # Schwarz darf NICHT auf rote Ränder
+                    if (x, y) not in self.red_targets:
+                        self.free_positions[False].add((x, y))
+
+                else:
+                    self.peg_positions[peg].add((x, y))
+
+    # --------------------------------------------------------
+    # BOUNDS
+    # --------------------------------------------------------
+    def in_bounds(self, x: int, y: int) -> bool:
+        """
+        Prüft, ob (x, y) innerhalb des Bretts liegt.
+        Delegiert an die zustandslose Regelfunktion.
+        """
+        return TwixtRules.in_bounds(self.size, x, y)
+
+    # --------------------------------------------------------
+    # PEG SET/REMOVE
+    # --------------------------------------------------------
+    def can_set_peg(self, x: int, y: int, color: bool) -> bool:
+        """
+        Prüft, ob an (x, y) ein Peg der Farbe color gesetzt werden darf.
+        Enthält Board-spezifische Prüfungen und nutzt TwixtRules für reine Regeln.
+        """
+        if not self.in_bounds(x, y):
+            return False
+        if (x, y) in self.forbidden:
+            return False
+        if self.pegs[x][y] is not None:
+            return False
+        if TwixtRules.is_opponent_target_row(self.size, x, y, color):
+            return False
+        return True
 
     def set_peg(self, row: int, col: int, color: bool) -> bool:
-        if not self.in_bounds(row, col):
+        """
+        Setzt einen Peg (Mutation des Spielzustands).
+        Gibt False zurück, wenn der Zug nicht erlaubt ist.
+        """
+        if not self.can_set_peg(row, col, color):
             return False
-        if (row, col) in self.forbidden:
-            return False
-        if self.pegs[row][col] is not None:
-            return False
-        if color and (row, col) in self.black_targets:
-            return False
-        if not color and (row, col) in self.red_targets:
-            return False
+        
         self.pegs[row][col] = color
+
+        # Peg-Set aktualisieren
+        self.peg_positions[color].add((row, col))
+        self.free_positions[color].discard((row, col))
+
+        # Gegner darf hier nicht mehr setzen (außer Randregel)
+        enemy = not color
+        if (color and (col not in (0, self.size - 1))) or \
+           ((not color) and (row not in (0, self.size - 1))):
+            self.free_positions[enemy].discard((row, col))
+
         return True
 
     def remove_peg(self, row: int, col: int) -> bool:
-        if self.in_bounds(row, col) and self.pegs[row][col] is not None:
-            self.pegs[row][col] = None
-            return True
-        return False
+        """
+        Entfernt einen Peg an (row, col), falls vorhanden (Mutation).
+        """
+        if not self.in_bounds(row, col):
+            return False
+
+        color = self.pegs[row][col]
+        if color is None:
+            return False
+
+        # Peg entfernen
+        self.pegs[row][col] = None
+
+        # Sets aktualisieren
+        self.peg_positions[color].discard((row, col))
+        self.free_positions[color].add((row, col))
+
+        # Gegner darf hier wieder setzen (außer Randregel)
+        enemy = not color
+        if (color and (col not in (0, self.size - 1))) or \
+           ((not color) and (row not in (0, self.size - 1))):
+            self.free_positions[enemy].add((row, col))
+
+        return True
 
     # --------------------------------------------------------
-    # 2. VERBINDUNGEN
+    # LINKS
     # --------------------------------------------------------
 
     def add_link(self, x1: int, y1: int, x2: int, y2: int, color: bool) -> bool:
+        """
+        Fügt einen Link hinzu, wenn er erlaubt ist.
+        Ein Link wird in normaler und umgekehrter Richtung als identisch betrachtet.
+        """
         if not self.allow_connection(x1, y1, x2, y2, color):
             return False
+
         link = (x1, y1, x2, y2, color)
         reverse = (x2, y2, x1, y1, color)
+
         if link not in self.links and reverse not in self.links:
             self.links.append(link)
             return True
         return False
 
     def remove_link(self, x1: int, y1: int, x2: int, y2: int, color: bool) -> bool:
+        """
+        Entfernt einen Link (falls vorhanden), unabhängig von Richtung.
+        """
         link = (x1, y1, x2, y2, color)
         reverse = (x2, y2, x1, y1, color)
+
         if link in self.links:
             self.links.remove(link)
             return True
-        elif reverse in self.links:
+        if reverse in self.links:
             self.links.remove(reverse)
             return True
         return False
-
+    
     def allow_connection(self, x1: int, y1: int, x2: int, y2: int, color: bool) -> bool:
-        if not self.in_bounds(x1, y1) or not self.in_bounds(x2, y2):
+        """
+        Prüft, ob zwischen (x1,y1) und (x2,y2) ein Link der Farbe 'color' erlaubt ist.
+
+        Enthält:
+        1) reine Regelprüfungen (Bounds + Knight-Move) über TwixtRules
+        2) Board-Konfiguration (verbotene Felder)
+        3) Board-State (Pegs vorhanden, gleiche Farbe, Link existiert nicht, keine Kreuzung)
+        """
+        # 1) Reine Regel: korrekter Springerzug innerhalb des Bretts
+        if not TwixtRules.correct_knight_move(self.size, x1, y1, x2, y2):
             return False
+
+        # 2) Board-Konfiguration: keine Links über verbotene Felder (Ecken)
         if (x1, y1) in self.forbidden or (x2, y2) in self.forbidden:
             return False
+
+        # 3) Board-State: beide Endpunkte müssen Pegs der passenden Farbe sein
         if self.pegs[x1][y1] != color or self.pegs[x2][y2] != color:
             return False
-        if not self.is_knight_move(x1, y1, x2, y2):
+
+        # Link darf nicht doppelt existieren (auch nicht in umgekehrter Richtung)
+        link = (x1, y1, x2, y2, color)
+        rev  = (x2, y2, x1, y1, color)
+        if link in self.links or rev in self.links:
             return False
-        if (x1, y1, x2, y2, color) in self.links or (x2, y2, x1, y1, color) in self.links:
-            return False
-        for c in self.links:
-            if self.line_cross(x1, y1, x2, y2, c[0], c[1], c[2], c[3]): #unabhängig von der Farbe
+
+        # Link darf keinen bestehenden Link schneiden (egal welche Farbe)
+        for (lx1, ly1, lx2, ly2, _) in self.links:
+            if TwixtRules.line_cross(x1, y1, x2, y2, lx1, ly1, lx2, ly2):
                 return False
+
         return True
 
-    def is_knight_move(self, x1: int, y1: int, x2: int, y2: int) -> bool:
-        dx = abs(x1 - x2)
-        dy = abs(y1 - y2)
-        return (dx, dy) in [(1, 2), (2, 1)]
-    
-    def line_cross(self, x1, y1, x2, y2, x3, y3, x4, y4):
-        """
-        Robuste Segment-Schnittprüfung.
-        Endpunktberührungen gelten NICHT als Schnitt.
-        """
-
-        # 1. Endpunktberührung NICHT als Kreuzung werten
-        if (x1, y1) in [(x3, y3), (x4, y4)] or (x2, y2) in [(x3, y3), (x4, y4)]:
-            return False
-
-        def orient(a, b, c):
-            return (b[0] - a[0])*(c[1] - a[1]) - (b[1] - a[1])*(c[0] - a[0])
-
-        A = (x1, y1)
-        B = (x2, y2)
-        C = (x3, y3)
-        D = (x4, y4)
-
-        o1 = orient(A, B, C)
-        o2 = orient(A, B, D)
-        o3 = orient(C, D, A)
-        o4 = orient(C, D, B)
-
-        # General Case
-        if ((o1 > 0 and o2 < 0) or (o1 < 0 and o2 > 0)) and \
-            ((o3 > 0 and o4 < 0) or (o3 < 0 and o4 > 0)):
-            return True
-
-        # Collinear overlapping check
-        if o1 == 0 and self._on_segment(A, B, C): return True
-        if o2 == 0 and self._on_segment(A, B, D): return True
-        if o3 == 0 and self._on_segment(C, D, A): return True
-        if o4 == 0 and self._on_segment(C, D, B): return True
-
-        return False
-
-
-    def _on_segment(self, A, B, C):
-        return min(A[0], B[0]) <= C[0] <= max(A[0], B[0]) and \
-                min(A[1], B[1]) <= C[1] <= max(A[1], B[1])
-
-
     # --------------------------------------------------------
-    # 3. SPIELENDE
+    # WIN CHECK
     # --------------------------------------------------------
 
     def check_win(self, color: bool) -> bool:
-        visited = set()
-        stack = []
+        """
+        Prüft, ob die Farbe color gewonnen hat.
+        Delegiert die eigentliche Suchlogik an TwixtRules (zustandslos).
+        """
+        return TwixtRules.check_win(self.size, self.pegs, self.links, color)
 
-        targets = self.red_targets if color else self.black_targets
-        start_edges = [
-            (x, y) for x in range(self.size) for y in range(self.size)
-            if self.pegs[x][y] == color and (x, y) in targets
-        ]
+    def is_start(self, pos, color: bool):
+        """
+        Wrapper für die Regelfunktion: Startkante der Farbe.
+        (Optional: kann bleiben, wenn extern benutzt.)
+        """
+        return TwixtRules.is_start(self.size, pos, color)
 
-        for pos in start_edges:
-            if self.is_start(pos, color):
-                stack.append(pos)
+    def is_goal(self, pos, color: bool):
+        """
+        Wrapper für die Regelfunktion: Zielkante der Farbe.
+        (Optional: kann bleiben, wenn extern benutzt.)
+        """
+        return TwixtRules.is_goal(self.size, pos, color)
 
-        while stack:
-            current = stack.pop()
-            if current in visited:
-                continue
-            visited.add(current)
-            if self.is_goal(current, color):
-                return True
-            for neighbor in self.get_connected(current, color):
-                if neighbor not in visited:
-                    stack.append(neighbor)
-
-        return False
-
-    def is_start(self, pos: tuple[int, int], color: bool) -> bool:
-        x, y = pos
-        return y == 0 if color else x == 0
-
-    def is_goal(self, pos: tuple[int, int], color: bool) -> bool:
-        x, y = pos
-        return y == self.size - 1 if color else x == self.size - 1
-
-    def get_connected(self, pos: tuple[int, int], color: bool) -> list[tuple[int, int]]:
-        x, y = pos
-        connected = []
-        for x1, y1, x2, y2, c in self.links:
-            if c != color:
-                continue
-            if (x1, y1) == (x, y):
-                connected.append((x2, y2))
-            elif (x2, y2) == (x, y):
-                connected.append((x1, y1))
-        return connected
+    def get_connected(self, pos, color: bool):
+        """
+        Wrapper für die Regelfunktion: Nachbarn über Links derselben Farbe.
+        (Optional: kann bleiben, wenn extern benutzt.)
+        """
+        return TwixtRules.get_connected(pos, self.links, color)
 
     # --------------------------------------------------------
-    # 4. RESET UND KOPIE
+    # RESET
     # --------------------------------------------------------
 
     def reset(self):
+        """
+        Setzt das Board auf einen leeren Zustand zurück (Mutation).
+        """
         self.__init__(self.size)
 
+    # --------------------------------------------------------
+    # MOVE POSSIBLE
+    # --------------------------------------------------------
 
     def move_possible(self, is_red: bool) -> bool:
-        """ checks whether setting a peg, and hence a move is possible for the given color (is_red) """
+        """
+        Prüft, ob für die Farbe color mindestens ein legaler Peg-Zug möglich ist.
+        Nutzt ausschließlich can_set_peg(), damit keine Logik dupliziert wird.
+        """
         if is_red:
-            for position in self.red_targets:
-                if position in self.forbidden:
-                    continue
-                (row, col) = position
-                if self.pegs[row][col] is None:
-                    return True
+            for pos in self.red_targets:
+                if pos not in self.forbidden:
+                    if self.pegs[pos[0]][pos[1]] is None:
+                        return True
         else:
-            for position in self.black_targets:
-                if position in self.forbidden:
-                    continue
-                (row, col) = position
-                if self.pegs[row][col] is None:
+            for pos in self.black_targets:
+                if pos not in self.forbidden:
+                    if self.pegs[pos[0]][pos[1]] is None:
+                        return True
+
+        for col in range(self.size):
+            for row in range(self.size):
+                if self.can_set_peg(row, col, is_red):
                     return True
-        for row in range(1, self.size - 1):
-            for col in range(1, self.size - 1):
-                if self.pegs[row][col] is None:
-                    return True
+
         return False
+    
+    

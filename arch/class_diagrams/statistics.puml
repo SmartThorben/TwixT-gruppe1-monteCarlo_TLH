@@ -1,0 +1,38 @@
+class twixt.statistics.PlayerMeasurements #line:red
+{
++total_move_time: int
++first_peg_position:tuple[int,int]
++no_of_moves: int
+}
+
+class twixt.statistics.PlayMeasurements #line:red{
++winner:PlayerType
++winner_measurements:PlayerMeasurements
+}
+
+class twixt.statistics.SuiteParameters #line:red
+{
++board_size:int
++player_red_type_name:str
++player_black_type_name:str
+
++player_red_params:dict
++player_black_params:dict
+}
+
+class twixt.statistics.StatisticsCollector #line:red{
++start_measurement_suite(suite_params:SuiteParameter)
++send_play_measurements(play_no:int,play_measurements:PlayMeasurements)
++save_total_statistics(new_file:bool, file_name:str)
+}
+
+note bottom of PlayMeasurements : Messdaten für ein Spiel
+note bottom of PlayerMeasurements: Messdaten, die ein Spieler in einem Spiel sammelt
+note bottom of StatisticsCollector
+    Sammelt die Messdaten aus jedem Spiel, berechnet die Gesamtstatistik
+    und sichert sie (File)
+end note
+
+'relations
+StatisticsCollector ..> PlayMeasurements #red:uses
+PlayMeasurements o-- PlayerMeasurements #red

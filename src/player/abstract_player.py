@@ -1,9 +1,9 @@
 from abc import ABC, abstractmethod
 
-from src.board.test_board import TestBoard
-from src.player.move import Move
-from src.player.player_color import PlayerColor
-from src.player.test_board_facade import TestBoardFacade
+from .move import Move
+from .player_color import PlayerColor
+from .player_type import PlayerType
+from ..twixt_board.abstract_twixt_test_board import TwixtTestBoard
 
 
 class Player(ABC):
@@ -17,9 +17,14 @@ class Player(ABC):
     is necessary to test the  validity of the next move are common to all players.
     """
 
-    def __init__(self, color: PlayerColor, board: TestBoard) -> None:
+    def __init__(self, color: PlayerColor, player_type:PlayerType, board: TwixtTestBoard) -> None:
         self._color: PlayerColor = color
-        self._test_board: TestBoardFacade = TestBoardFacade(color, board)
+        self._twixt_test_board: TwixtTestBoard = board
+        self._player_type: PlayerType = player_type
+
+    @property
+    def  player_type(self) -> PlayerType:
+        return self._player_type
 
     @abstractmethod
     def get_move(self) -> Move:
@@ -37,9 +42,9 @@ class Player(ABC):
         As the player might take intermediate steps, that will not be reflected in the final move, the test_board has
         to be refreshed before the next move.
         """
-        self._test_board.sync()
+        self._twixt_test_board.sync()
 
     @classmethod
     def _position_tupel_to_tupel(cls, pos_tupel: tuple[tuple[int, int], tuple[int, int]]) -> tuple[int, int, int, int]:
         (x1, y1), (x2, y2) = pos_tupel
-        return (x1, y1, x2, y2)
+        return x1, y1, x2, y2

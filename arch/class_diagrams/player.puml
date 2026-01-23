@@ -1,0 +1,53 @@
+class twixt.player.PlayerFactory {
++{static}create_players(config:iterable, board:Board): Tuple[PlayerColor, PlayerType]
+}
+
+abstract class twixt.player.Player {
+-_testBoard: TestBoard
+-_color: PlayerColor
++get_move(): Move
++sync_test_board()
+}
+
+class twixt.player.HumanPlayer{
++save_remove_link(link:tuple[tuple[int,int],tuple[int,int]]): bool
++save_add_link(link:tuple[tuple[int,int],tuple[int,int]]): bool
++save_set_peg(position: tuple[int,int]):bool
+}
+
+class twixt.player.RandomPlayer
+
+enum twixt.player.PlayerColor {
++BLACK = 0
++RED = 1
++as_char = "B" oder "R"
++as_bool = True oder False
++from_char(c: str):PlayerColor
++to_player_color(c:str):PlayerColor
+}
+
+enum twixt.player.PlayerType {
++HUMAN
++RANDOM
++{static} to_player_type(c:str):PlayerType
+}
+
+class twixt.player.Move{
++links_to_add: list[tuple[tuple[int,int],tuple[int,int]]]
++links_to_remove: list[tuple[tuple[int,int],tuple[int,int]]]
++position_of_peg: tuple[int, int]
++player_color_char: str
+}
+
+' inheritance
+HumanPlayer --|> Player
+RandomPlayer --|> Player
+
+' relations
+Move <.Player:uses
+PlayerColor -o Player
+
+PlayerFactory ..> HumanPlayer: creates
+PlayerFactory ..> RandomPlayer: creates
+PlayerFactory ..> PlayerColor: uses
+PlayerFactory ..> PlayerType: uses

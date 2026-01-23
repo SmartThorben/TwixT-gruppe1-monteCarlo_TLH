@@ -22,10 +22,13 @@ numpy==2.2.6
     # via
     #   contourpy
     #   matplotlib
+    #   pandas
 packaging==25.0
     # via
     #   matplotlib
     #   pytest
+pandas==2.3.3
+    # via -r requirements.in
 pillow==12.0.0
     # via matplotlib
 pluggy==1.6.0
@@ -37,10 +40,16 @@ pyparsing==3.2.5
 pytest==9.0.1
     # via -r requirements.in
 python-dateutil==2.9.0.post0
-    # via matplotlib
+    # via
+    #   matplotlib
+    #   pandas
+pytz==2025.2
+    # via pandas
 six==1.17.0
     # via python-dateutil
 tomli==2.3.0
     # via pytest
 typing-extensions==4.15.0
     # via exceptiongroup
+tzdata==2025.3
+    # via pandas

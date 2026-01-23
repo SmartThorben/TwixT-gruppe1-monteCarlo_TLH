@@ -1,0 +1,9 @@
+{
+  "name": "Random vs Random",
+  "size": 9,
+  "max_turns": 200,
+  "enable_ui": true,
+  "games": 3,
+  "red_player_type": "random",
+  "black_player_type": "random"
+}

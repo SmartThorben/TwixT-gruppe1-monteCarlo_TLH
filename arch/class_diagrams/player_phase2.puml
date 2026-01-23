@@ -1,0 +1,57 @@
+class twixt.player.MeasuredPlayer #line:red{
++statistics:PlayerStatistics
+-_player: AIPlayer
+}
+
+note bottom of MeasuredPlayer
+ erfasst Statistikdaten für den übergebenen Automatenspieler
+ und gibt diese im der Eigenschaft statistics an den Controller
+ funktioniert nicht für den Menschen daher  Klasse dazwischen
+end note
+
+enum twixt.player.PlayerType{
++AIRULE
+}
+
+class twixt.player.PlayerConfiguration{
++red_player_type: PlayerType
++black_player_type: PlayerType
++red_player_params: Dict[str, Any]
++black_player_params: Dict[str, Any]
++default(): PlayerConfiguration
++random_vs_random(): PlayerConfiguration
++human_vs_human(): PlayerConfiguration
++get_player_type(color: PlayerColor): PlayerType
++get_player_params(color: PlayerColor): Dict[str, Any]
+}
+
+abstract class twixt.player.AIPlayer #line:red{
++color: PlayerColor
++eval_function: EvaluationFunction
++test_board:Testboard
++parameters: dict
+}
+
+note bottom of AIPlayer
+Bewertungsfunktion soll injectet werden
+können. parameters soll die Parameter des
+Algorithmus enthalten (z.B. Tiefe des Baumes bei minmax)
+end note
+
+class twixt.player.AIRulePlayer #line:red
+class twixt.player.Player #line:red{
+player_type:PlayerType
+}
+
+'inheritance
+AIRulePlayer--|> AIPlayer #red
+AIPlayer --|> Player #red
+MeasuredPlayer --|> AIPlayer #red
+
+'relations
+PlayerFactory ..> MeasuredPlayer #red:creates
+PlayerFactory ..> AIRulePlayer #red: creates
+PlayerFactory ..> PlayerConfiguration: uses
+
+MeasuredPlayer o- AIPlayer #red
+PlayerConfiguration o-- PlayerType: contains

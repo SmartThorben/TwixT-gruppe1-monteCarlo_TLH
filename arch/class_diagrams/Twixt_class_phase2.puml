@@ -1,0 +1,36 @@
+@startuml
+'https://plantuml.com/class-diagram
+
+!define WHOLE_DIAGRAM
+
+skinparam packagestyle rectangle
+'phase 1
+!include ui.puml
+!include board.puml
+!include play.puml
+!include player.puml
+!include relations.puml
+
+' phase 2
+!include statistics.puml
+!include player_phase2.puml
+!include play_phase2.puml
+!include evaluation.puml
+!include relations_phase2.puml
+'--------------------------------------------------
+
+'show and hide
+hide members
+hide twixt.board.Rules
+
+show twixt.player.MeasuredPlayer members
+show twixt.player.PlayerType members
+show twixt.statistics.PlayerMeasurements members
+show twixt.statistics.StatisticsCollector members
+show twixt.statistics.PlayMeasurements members
+show twixt.play.GameRunner members
+'show twixt.play.MeasurementController members
+show twixt.player.AIPlayer members
+show twixt.evaluation.EvaluationFunction members
+
+@enduml

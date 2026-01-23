@@ -1,0 +1,14 @@
+abstract class twixt.evaluation.EvaluationFunction #line:red
+{
++name: str
++eval_params:dict
++test_board: TestBoard
+eval():int
+}
+note as eval
+eval() evaluiert die Stellung auf dem Brett (TestBoard) mit der die Funktion verknüpft ist. Bewertungen für einzelne Züge
+ggf später ins Board ?  Zugsortierung wichtig zur optimierung von minmax, dann refactoring TestBoard -> Board
+Setze Testbord bei der verwendung, d.h. im Spieler
+end note
+twixt.evaluation.EvaluationFunction .. eval
+

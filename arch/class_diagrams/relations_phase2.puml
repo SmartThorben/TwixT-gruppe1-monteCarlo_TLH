@@ -1,0 +1,16 @@
+'relations
+MeasuredPlayer o- PlayerMeasurements #red
+AIPlayer o- EvaluationFunction #red
+
+'MeasurementController ..> MeasuredPlayer #red:uses
+'MeasurementController ..> PlayMeasurements #red:uses
+
+' Play package relations
+GameRunner --> StatisticsCollector #red :has
+GameRunner ..> PlayerConfiguration #red :uses
+GameRunner ..> SuiteParameters #red :creates
+GameRunner ..> PlayMeasurements #red :uses
+
+SetupController --> PlayerConfiguration #red :has
+SetupController --> PlayerFactory #red :has
+

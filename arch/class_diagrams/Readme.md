@@ -1,0 +1,1 @@
+Vor bearbeiten des Klassendiagramms bitte [Architekturreadme](../Readme.md) lesen!

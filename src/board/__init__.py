@@ -1,6 +1,6 @@
 from .board import Board
-from .test_board import TestBoard
 from .model_board import ModelBoard
+from .test_board import TestBoard
 
 
-__all__ = ["Board", "TestBoard", "ModelBoard", "Rules"]
+__all__ = ["Board", "ModelBoard", "TestBoard"]

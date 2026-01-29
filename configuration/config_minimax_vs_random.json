@@ -1,10 +1,10 @@
 {
   "name": "Minimax vs Random",
-  "size": 24,
+  "size": 12,
   "board_type": "network",
   "max_turns": 100,
   "enable_ui": true,
-  "games": 5,
+  "games": 2,
   "move_log": false,
   "red_player_type": "airule",
   "black_player_type": "random",
@@ -12,6 +12,7 @@
     "name": "Minimax",
     "depth": 2,
     "eval_strategy": "shortest rest",
-    "ordering_strategy": "connectivity"
+    "ordering_strategy": "connectivity",
+    "use_alpha_beta": true
   }
 }

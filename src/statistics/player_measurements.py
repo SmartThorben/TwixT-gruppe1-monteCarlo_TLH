@@ -10,3 +10,4 @@ class PlayerMeasurements:
     total_move_time: int
     first_peg_position: tuple[int, int] | None
     no_of_moves: int
+    node_count: int = 0  # Anzahl expandierter Knoten

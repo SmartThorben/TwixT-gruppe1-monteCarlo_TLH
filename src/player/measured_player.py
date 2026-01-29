@@ -41,6 +41,10 @@ class MeasuredPlayer(AIPlayer):
         if self._measurements.no_of_moves == 1:
             self._measurements.first_peg_position = pos
 
+        # Anzahl expandierter Knoten übernehmen, falls MinimaxPlayer
+        if hasattr(self._player, "_node_count"):
+            self._measurements.node_count = getattr(self._player, "_node_count", 0)
+
     def get_move(self):
         """ Returns the next move of the current player """
 

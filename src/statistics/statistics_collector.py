@@ -83,6 +83,7 @@ class StatisticsCollector:
         time_per_move: dict = dict()
         total_moves: dict = dict()
         peg_distribution: dict = dict()
+        node_count_sum: dict = dict()
 
         # aggregating
         play_no: int = 0
@@ -103,6 +104,9 @@ class StatisticsCollector:
                     no_pegs = peg_distribution.get(winner_name, dict())
                     no_pegs[str(measurements.first_peg_position)] = no_pegs.get(str(measurements.first_peg_position), 0) + 1
                     peg_distribution[winner_name] = no_pegs
+
+                    # Knotenzahl aufsummieren
+                    node_count_sum[winner_name] = node_count_sum.get(winner_name, 0) + getattr(measurements, "node_count", 0)
             play_no += 1
 
         # averages etc. per winner
@@ -114,11 +118,15 @@ class StatisticsCollector:
             self._stats[winner_name] = dict()
             self._stats[winner_name]["rate_of_won_plays"] = number_of_won_plays[winner_name] / number_of_plays
 
-            self._stats[winner_name]["average_time_per_move"] = time_per_move.get(winner_name,0) / number_of_won_plays[
-                winner_name]
-            self._stats[winner_name]["average_number_of_moves"] = total_moves.get(winner_name,0) / number_of_won_plays[
-                winner_name]
+            self._stats[winner_name]["average_time_per_move"] = time_per_move.get(winner_name,0) / number_of_won_plays[winner_name]
+            self._stats[winner_name]["average_number_of_moves"] = total_moves.get(winner_name,0) / number_of_won_plays[winner_name]
             self._stats[winner_name]["peg_distribution"] = peg_distribution.get(winner_name,dict())
+
+            # Durchschnittliche Knotenzahl
+            if winner_name in node_count_sum:
+                self._stats[winner_name]["average_node_count"] = node_count_sum[winner_name] / number_of_won_plays[winner_name]
+            else:
+                self._stats[winner_name]["average_node_count"] = None
 
     def _write_to_output(self, new_file: bool, file_name: str) -> None:
         """creates the file, and writes statistics to it and the console"""

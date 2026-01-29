@@ -22,8 +22,8 @@ class LastMoveProximityOrdering(Ordering):
         (1, -2), (2, -1), (-1, -2), (-2, -1)
     ]
     
-    KNIGHT_MOVE_BONUS = 1  # Weight for prioritizing Knight Moves (smaller than DIRECTION_BONUS)
-    DIRECTION_BONUS_FACTOR = 0.8  # Weight for direction bonus in scoring
+    KNIGHT_MOVE_BONUS = 5  # Weight for prioritizing Knight Moves (smaller than DIRECTION_BONUS)
+    DIRECTION_BONUS_FACTOR = 1  # Weight for direction bonus in scoring
 
     def __init__(self, board_size: int):
         self.board_size = board_size
@@ -60,7 +60,7 @@ class LastMoveProximityOrdering(Ordering):
         Calculate composite score for a peg. Lower scores are better.
         
         The score combines:
-        1. Distance to last move (Manhattan distance) - closer is better
+        1. Distance to last move (Chebyshev distance) - closer is better
         2. Knight Move status - Knight Moves are prioritized as they can create links
         3. Direction towards goal/start line
         
@@ -69,8 +69,8 @@ class LastMoveProximityOrdering(Ordering):
         x, y = peg
         last_x, last_y = last_move
         
-        # Distance to last move (Manhattan distance)
-        distance = abs(x - last_x) + abs(y - last_y)
+        # Distance to last move (Chebyshev distance)
+        distance = max(abs(x - last_x), abs(y - last_y))
         
         # Check if this is a Knight Move (prioritized because only Knight moves can create links)
         is_knight_move = self._is_knight_move(peg, last_move)
@@ -84,11 +84,11 @@ class LastMoveProximityOrdering(Ordering):
             # BLACK wants to move in x direction (towards goal at x=0 or x=boardsize-1)
             direction_bonus = min(x, self.board_size - 1 - x)
         
-        # Composite score: distance + knight_bonus - direction_bonus
+        # Composite score: distance + knight_bonus + direction_bonus
         # - Closer pegs have lower distance (better)
         # - Knight moves get bonus (lower = better)
         # - Pegs in good direction get bonus (lower = better)
-        composite_score = distance + knight_bonus - (direction_bonus * self.DIRECTION_BONUS_FACTOR)
+        composite_score = distance + knight_bonus + (direction_bonus * self.DIRECTION_BONUS_FACTOR)
         
         return (composite_score, x, y)
     

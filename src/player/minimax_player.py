@@ -49,10 +49,14 @@ class MinimaxPlayer(AIPlayer):
         """
         params["depth"] = depth
         params["algorithm"] = "minimax_alpha_beta_optimized"
+        self._use_alpha_beta = params.get("use_alpha_beta", True)
+        params["use_alpha_beta"] = self._use_alpha_beta
         
         super().__init__(color, PlayerType.AIRULE, board,eval_function, ordering, params)
         self._depth = depth
-        self._last_move: tuple[int, int] | None = None  # Track the last move for ordering strategies
+        self._last_move_max: tuple[int, int] | None = None  # Track last move for maximizer
+        self._last_move_min: tuple[int, int] | None = None  # Track last move for minimizer
+        self._node_count = 0
 
 
     def get_move(self) -> Move:
@@ -63,7 +67,7 @@ class MinimaxPlayer(AIPlayer):
             The best move found by the algorithm
         """       
         # Get ordered moves, but we don't have a last move for the first level
-        possible_pegs = self._get_ordered_free_pegs(self.color, self._last_move)
+        possible_pegs = self._get_ordered_free_pegs(self.color, self._last_move_max)
         
         if not possible_pegs:
             raise RuntimeError("No valid moves available")
@@ -72,10 +76,13 @@ class MinimaxPlayer(AIPlayer):
         best_value = -EvaluationFunction.WON_SCORE
         alpha = -EvaluationFunction.WON_SCORE
         beta = EvaluationFunction.WON_SCORE
+
+        # Reset pruning statistics for this move
+        self._node_count = 0
         
         for peg in possible_pegs:
             # Apply the move (test only incremental links)
-            new_links = self._test_move_on_testboard(peg, self.color)
+            new_links = self._finalize_move_on_testboard(peg, self.color)
             
             # Check for immediate win
             if self._twixt_test_board.check_won(self.color):
@@ -85,7 +92,7 @@ class MinimaxPlayer(AIPlayer):
                 break
             
             # Evaluate using minimax (opponent's turn next), pass peg as last move
-            value = self._minimax(self._depth - 1, alpha, beta, self.color.other_player, peg)
+            value = self._minimax(self._depth - 1, alpha, beta, self.color.other_player)
             
             # Revert move for next iteration
             self._revert_move_on_testboard(new_links, peg, self.color)
@@ -99,11 +106,11 @@ class MinimaxPlayer(AIPlayer):
             alpha = max(alpha, best_value)
             
             # Alpha-beta cutoff (rare at root but possible with good ordering)
-            if beta <= alpha:
+            if self._use_alpha_beta and beta <= alpha:
                 break
         
         # Update last move for next call
-        self._last_move = best_peg
+        self._last_move_max = best_peg
         
         # Make final move with all possible links
         final_links = self._finalize_move_on_testboard(best_peg, self.color)
@@ -112,7 +119,7 @@ class MinimaxPlayer(AIPlayer):
                    links_to_add=[Player._position_tupel_to_tupel(link) for link in final_links])
 
 
-    def _minimax(self, depth: int, alpha: float, beta: float, current_player: PlayerColor, last_move: tuple[int, int] | None = None) -> float:
+    def _minimax(self, depth: int, alpha: float, beta: float, current_player: PlayerColor) -> float:
         """
         Minimax algorithm with alpha-beta pruning.
         
@@ -120,26 +127,35 @@ class MinimaxPlayer(AIPlayer):
             depth: Remaining depth to explore
             alpha: Best value that the maximizer can guarantee
             beta: Best value that the minimizer can guarantee
-            current_player: The player whose turn it is at this node
-            last_move: The position of the last move played (for ordering strategies)
-        
+            current_player: The player whose turn it is at this node        
         Returns:
             The evaluation value of the position
         """
+
+        # Get possible moves with ordering based on last move
+        # Wähle den richtigen last_move für Maximierer und Minimierer
+        if self.color == current_player:
+            last_move = self._last_move_max
+        else:
+            last_move = self._last_move_min
+
         # Base case: reached maximum depth - evaluate leaf node
         if depth == 0:
             return self._eval_function.eval()
-        
+
         # Get possible moves with ordering based on last move
         possible_pegs = self._get_ordered_free_pegs(current_player, last_move)
 
         # Terminal state: board full without winner (draw)
         if not possible_pegs:
             return EvaluationFunction.DRAW_SCORE
-        
+
+        # Count this node
+        self._node_count += 1
+
         # Determine if maximizing or minimizing
         is_maximizing = (self.color == current_player)
-        
+
         if is_maximizing:
             return self._maximize(depth, alpha, beta, current_player, possible_pegs)
         else:
@@ -152,8 +168,9 @@ class MinimaxPlayer(AIPlayer):
         max_eval = -EvaluationFunction.WON_SCORE
 
         for peg in possible_pegs:
+            self._last_move_max = peg
             # Apply move
-            new_links = self._test_move_on_testboard(peg, current_player)
+            new_links = self._finalize_move_on_testboard(peg, current_player)
             
             # Check for terminal state (win)
             if self._twixt_test_board.check_won(current_player):
@@ -162,19 +179,17 @@ class MinimaxPlayer(AIPlayer):
                 return EvaluationFunction.WON_SCORE
             
             # Recursive evaluation, passing current peg as last move
-            eval_value = self._minimax(depth - 1, alpha, beta, current_player.other_player, peg)
+            eval_value = self._minimax(depth - 1, alpha, beta, current_player.other_player)
             
             # Revert move
             self._revert_move_on_testboard(new_links, peg, current_player)
             
             # Update best value and alpha
             max_eval = max(max_eval, eval_value)
-            alpha = max(alpha, eval_value)
-            
-            # Beta cutoff
-            if beta <= alpha:
-                break
-        
+            if self._use_alpha_beta:
+                alpha = max(alpha, eval_value)
+                if beta <= alpha:
+                    break
         return max_eval
 
 
@@ -184,8 +199,9 @@ class MinimaxPlayer(AIPlayer):
         min_eval = EvaluationFunction.WON_SCORE
         
         for peg in possible_pegs:
+            self._last_move_min = peg
             # Apply move
-            new_links = self._test_move_on_testboard(peg, current_player)
+            new_links = self._finalize_move_on_testboard(peg, current_player)
             
             # Check for terminal state (win)
             if self._twixt_test_board.check_won(current_player):
@@ -194,19 +210,17 @@ class MinimaxPlayer(AIPlayer):
                 return -EvaluationFunction.WON_SCORE
             
             # Recursive evaluation, passing current peg as last move
-            eval_value = self._minimax(depth - 1, alpha, beta, current_player.other_player, peg)
+            eval_value = self._minimax(depth - 1, alpha, beta, current_player.other_player)
             
             # Revert move
             self._revert_move_on_testboard(new_links, peg, current_player)
             
             # Update best value and beta
             min_eval = min(min_eval, eval_value)
-            beta = min(beta, eval_value)
-            
-            # Alpha cutoff
-            if beta <= alpha:
-                break
-        
+            if self._use_alpha_beta:
+                beta = min(beta, eval_value)
+                if beta <= alpha:
+                    break
         return min_eval
 
 

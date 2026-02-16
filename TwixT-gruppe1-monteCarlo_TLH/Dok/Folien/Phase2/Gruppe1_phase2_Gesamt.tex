@@ -1,0 +1,275 @@
+%%% Choose between 16:9 and 4:3 format by commenting out/uncommenting one of the following lines:
+\documentclass[aspectratio=169]{beamer} % 16:9
+% \documentclass{beamer} % 4:3
+
+%=========================================================================================================================
+
+\usepackage[ngerman]{babel}     % German language
+\usepackage[latin1,utf8]{inputenc}   % Input encoding
+\usepackage{tikz}
+\usepackage{url}
+\usepackage{tabularx}
+
+\usetheme{aig}
+
+%=========================================================================================================================
+\title{Demo Phase 2 – Regelbasierte KI für TwixT}
+
+\author[Gruppe 1]{Fachpraktikum KI WS 2025/26 -- Gruppe 1\\[0.5ex]
+\tiny Andreas Ebertseder, Cordula Sonnhalter, Juliane Bock, Marius Sittig, Thorben Hochstein}
+
+\institute{Artificial Intelligence Group,\\
+University of Hagen, Germany}
+
+\date{\today}
+
+%=========================================================================================================================
+\logo{\includegraphics[width=3cm]{../figures/logoaig2025_transparent.png}}
+%=========================================================================================================================
+
+\begin{document}
+
+%=========================================================================================================================
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+%=========================================================================================================================
+% ARCHITEKTUR
+%=========================================================================================================================
+\nologo
+\begin{frame}{Architektur Phase 2: Regelbasierte KI}
+\centering
+\includegraphics[width=1\linewidth]{phase2_architecture_drawio.pdf}
+
+%\vspace{0.3cm}
+%\begin{itemize}
+%  \item Minimax-basierte KI zur Zugentscheidung
+%  \item Zugsimulation auf einem TestBoard
+%\end{itemize}
+\end{frame}
+
+%=========================================================================================================================
+% MINIMAX
+%=========================================================================================================================
+
+\begin{frame}{MinimaxPlayer Aufgabe \& Ablauf}
+\begin{itemize}
+  \item \textbf{Rolle:} Regelbasierter KI-Spieler zur Zugentscheidung in Phase~2
+  \item \textbf{Ziel:} Bestimme den besten Zug für die eigene Farbe
+  \item \textbf{Simulation:} Züge werden auf einem \textbf{TwixtTestBoard} getestet
+  \item \textbf{Evaluation:} Blattknoten werden durch eine \textbf{EvaluationFunction} bewertet
+  \item \textbf{Move Ordering:} Heuristische Sortierung der Züge zur besseren Alpha-Beta-Pruning-Rate
+\end{itemize}
+
+\vspace{0.3cm}
+\textbf{Ablauf (vereinfacht):}
+\begin{itemize}
+  \item mögliche Züge sortieren
+  \item Züge simulieren und auf Gewinn prüfen
+  \item rekursive Minimax-Suche bis Tiefe $d$
+  \item besten Zug auswählen und ausführen
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Minimax - Algorithmus \& Optimierungen}
+\begin{itemize}
+  \item \textbf{Rekursive Suche} bis zu einer festen Tiefe $d$
+  \item \textbf{Max-/Min-Ebenen:} eigener Spieler maximiert, Gegner minimiert
+  \item \textbf{Alpha-Beta-Pruning:} schneidet Teilbäume ohne Einfluss auf das Ergebnis ab
+  \item \textbf{Immediate Win Detection:} Gewinnzüge werden sofort erkannt
+  \item \textbf{Inkrementelle Simulation:}
+    \begin{itemize}
+      \item minimale Änderungen am TestBoard
+      \item exaktes Zurücksetzen nach jedem Testzug
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.3cm}
+\centering
+\textit{Optimierungen verändern nicht das Ergebnis – nur die Laufzeit}
+\end{frame}
+
+%=========================================================================================================================
+% SPIELBRETT AUF NETZWERKBASIS
+%=========================================================================================================================
+
+\begin{frame}{Spielbrett auf Netzwerkbasis}
+ \frametitle{Spielbrett auf Netzwerkbasis}
+    \begin{columns}[c]
+        \column{0.70\textwidth}
+        \begin{itemize}
+            \item Mögliche Züge für jeden Spieler sind in einen Netzwerk abgebildet [MOE09]\footnote{\tiny Kevin Moesker, \textit{TwixT: Theory, Analysis and Implementation}, Maastricht University, 2009}:
+            \begin{itemize}
+                \item Knoten: erlaubte oder besetze Steinpositionen
+                \item Kanten: erlaubte oder gesetze Verbindungen
+                \item binäre Kantengewichte: 0 gesetzt, 1 möglich
+                \item Quelle und Ziel: mit den zu verbindenden Ränder durch
+                gedacht gesetzte Verbindungen verbunden
+            \end{itemize}
+            \item Implementierung:
+            \begin{itemize}
+            \item Netzwerk: Adjazenzlisten (dictionaries)
+            \item Mengen: Quell- und Zielrand-, gesetze Stein- und freie Positionen, gesetzte Verbindungen (Performance für Netze und Minimax)
+            \end{itemize}
+            \item Nachteil: Komplexe Anpassung bei jeder Veränderung
+        \end{itemize}
+    \column{0.30\textwidth}
+        \begin{figure}
+       \centering
+       \includegraphics[scale=0.2]{Moesker_combined_net.png}
+       {\tiny aus [MOE09]: Spielbrett und Netzwerk}
+        \end{figure}
+    \end{columns}
+\end{frame}
+
+%=========================================================================================================================
+% NUTZUNG DES NETZWERKS 
+%=========================================================================================================================
+
+\begin{frame}
+     \frametitle{Nutzung des Netzwerks in der Stellungsbewertung: ,,Shortest Rest''}
+         \begin{columns}[c]
+        \column{0.70\textwidth}
+            \highlight{Idee:} Bewertung pro Spieler nach zum Gewinn fehlenden, erlaubten Verbindungen. Gesamtbewertung als Differenz [MOE09].
+        \begin{itemize}
+            \item Implementierung:
+            \begin{itemize}
+                \item Kürzeste Verbindung vom Quell- zum Zielrand mittels 0-1-Breitensuche.
+                \item Gesetzte Verbindungen kostenlos, mögliche Kosten 1.
+            \item 0-1-BSF: Optimale Laufzeit für Graphen mit binären Gewichten, zyklensicher und einfach
+            \end{itemize}
+            \item Vorteil Netz: Verbotene Züge ausgeschlossen (Richtigkeit und Geschwindigkeit)
+        \end{itemize}
+    \column{0.30\textwidth}
+        \begin{figure}
+       \centering
+       \includegraphics[scale=0.05]{net-path.drawio}
+       {\tiny Pfad mit Bewertung 5}
+        \end{figure}
+    \end{columns}
+\end{frame}
+
+%=========================================================================================================================
+% AUSNUTZUNG DES NETZWERKS
+%=========================================================================================================================
+
+\begin{frame}
+    \frametitle{Ausnutzung des Netzwerks für die Sortierung: ,,Connectivity''}
+    \begin{columns}[c]
+        \column{0.70\textwidth}
+        \highlight{Idee:} Züge mit Stein in Springerdistanz zu bereits gesetzten Steinen werden zuerst probiert, da eine zusätzliche Verbindung häufig zu einer verbesserten Position führt.
+         \begin{itemize}
+             \item Implementierung:
+            \begin{itemize}
+                \item Menge der gesetzen Steine (meist klein)
+                \item deren Adjazenzlisten: priorisierte Positionen
+            \end{itemize}
+             \item Vorteil Netz: einfach und schnell zu implementieren
+             \item Effektiv, kann aber noch durch Kombination mit weiteren Kriterien optimiert werden
+        \end{itemize}
+            \column{0.30\textwidth}
+        \begin{figure}
+       \centering
+       \includegraphics[scale=0.05]{net-connectivity.drawio}
+       {\tiny Priorisierte Steinpositionen (grün)}
+        \end{figure}
+    \end{columns}
+\end{frame}
+
+
+%=========================================================================================================================
+% ORDERING STRATEGIE LAST MOVE PROXIMITY
+%=========================================================================================================================
+
+\begin{frame}{Ordering Strategie ,,Last Move Proximity''}
+\begin{itemize}
+  \item \textbf{Ziel:} Züge werden so sortiert, dass vom letzten Zug ausgehend Knight-Move-Züge und Zielkanten-Züge bevorzugt werden.
+  \item \textbf{Priorisierung:}
+    \begin{itemize}
+      \item 1. \textbf{Zielkanten-Züge:} Nur wenn angrenzend an eigene Steine oder per Knight Move erreichbar
+      \item 2. \textbf{Knight-Move-Distanz} zum letzten Stein: Diese können direkt verbinden (höchster Bonus)
+      \item 3. \textbf{Chebyshev-Distanz} zum letzten Stein: Näher ist besser
+      \item 4. \textbf{Richtung} zum Zielrand: Steine in Richtung Ziel werden bevorzugt
+    \end{itemize}
+\end{itemize}
+
+\vspace{0.2cm}
+\textbf{Bewertungsformel:}
+\begin{align*}
+\text{score}(p) = &\ \text{Chebyshev-Distanz}(p,\ \text{last\_move}) \\
+& + \text{KnightMoveBonus} \ (\text{falls Springerzug}) \\
+& + \text{Richtungsbonus} \ (\text{niedriger = besser}) \\
+\end{align*}
+\end{frame}
+
+%=========================================================================================================================
+% FOLIEN
+%=========================================================================================================================
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 2)}
+\centering
+\includegraphics[width=0.9\linewidth]{Winrate-RulebasedAI-Boardsize.png}
+\end{frame}
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 2)}
+\centering
+\includegraphics[width=0.9\linewidth]{ZeitProZugVsBoardgroesse.png}
+\end{frame}
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 2)}
+\centering
+\includegraphics[width=0.9\linewidth]{DurschnittlicheAnzahlZuegeVsBoardgroesse.png}
+\end{frame}
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 2)}
+\centering
+\includegraphics[width=0.9\linewidth]{LaufzeitOrderingStrategy.png}
+\end{frame}
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 2)}
+\centering
+\includegraphics[width=0.9\linewidth]{PruningOrderingStrategy.png}
+\end{frame}
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 4)}
+\centering
+\includegraphics[width=0.9\linewidth]{LaufzeitOrderingStrategyDepth4.png}
+\end{frame}
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 4)}
+\centering
+\includegraphics[width=0.9\linewidth]{PruningOrderingStrategyDepth4.png}
+\end{frame}
+
+\begin{frame}{Statistiken Minimax vs. Random (Tiefe 2)}
+\centering
+\includegraphics[width=0.55\linewidth]{HaeufigkeitErsterStein.png}
+\end{frame}
+
+%=========================================================================================================================
+% SUMMARY
+%=========================================================================================================================
+
+\begin{frame}{Zusammenfassung}
+\begin{itemize}
+  \item Klassische KI-Pipeline: \textbf{Minimax + Alpha-Beta + Heuristiken}
+  \item Spieler, Spielbrett, Evaluation und Move Ordering sind \textbf{austauschbar} (Factory-Prinzip)
+  \item Netzwerkmodell erlaubt:
+    \begin{itemize}
+      \item aussagekräftige Stellungsbewertung
+      \item effektive Zugpriorisierung
+    \end{itemize}
+  \item Ergebnis: korrekte Entscheidungen bei deutlich reduzierter Suchzeit
+\end{itemize}
+
+\vspace{0.3cm}
+\centering
+\textit{Klassische KI – effizient umgesetzt}
+\end{frame}
+
+
+%=========================================================================================================================
+
+\end{document}

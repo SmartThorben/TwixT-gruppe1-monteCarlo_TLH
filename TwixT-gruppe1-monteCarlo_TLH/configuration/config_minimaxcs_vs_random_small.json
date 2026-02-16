@@ -1,0 +1,14 @@
+{
+  "name": "Minimax CS vs Random",
+  "size": 12,
+  "max_turns": 100,
+  "enable_ui": true,
+  "games": 1,
+  "red_player_type": "airulecs",
+  "black_player_type": "random",
+  "red_player_params": {
+    "name": "Minimax",
+    "depth": 2,
+    "eval_strategy": "dummy"
+  }
+}

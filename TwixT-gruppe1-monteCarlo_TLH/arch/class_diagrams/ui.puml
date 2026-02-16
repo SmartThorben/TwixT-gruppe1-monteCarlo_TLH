@@ -1,0 +1,6 @@
+class twixt.ui.UI{
+-PlayController play
++update_board_view()
++next_player()
++game_over()
+}

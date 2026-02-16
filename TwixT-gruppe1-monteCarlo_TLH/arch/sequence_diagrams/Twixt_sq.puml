@@ -1,0 +1,109 @@
+@startuml
+control "Spiel" as cont order 2
+
+== Initialisierung ==
+create boundary "UI" as ui order 1
+cont -> ui: erzeuge()
+ui -> cont: ModelBoard(Größe) erzeugen
+create entity ModelBoard as model order 5
+cont -> model: erzeuge(Größe)
+
+create entity tb_b as "TestBoard\nschwarz" order 6
+cont -> tb_b: erzeuge(ModelBoard)
+
+create entity tb_r as "TestBoard\nrot" order 4
+cont -> tb_r: erzeuge(ModelBoard)
+
+ui -> cont: Spieler(type_rot, type_schwarz) erzeugen
+create "Spieler\nrot" as s_r order 3
+cont -> s_r: erzeuge(Typ_rot, farbe, TestBoard_rot)
+
+create "Spieler\nschwarz" as s_b order 5
+cont -> s_b: erzeuge(Typ_schwarz, farbe, TestBoard_schwarz)
+
+cont -> model: registriere Spieler rot/schwarz
+model -> cont: notify_observer()
+cont -> ui: update()
+
+newpage
+== Zug rot ==
+cont -> model: Zug rot möglich?
+return ja/nein
+alt nein
+    cont -> ui: kein Zug möglich
+    cont -> cont: Spiel beenden
+end
+
+cont -> ui: nächster Spieler am Zug (rot)
+
+alt rot menschlicher Spieler
+    loop Verbindungen entfernen
+        ui -> cont: merke lösche Verbindung x
+        cont -> s_r: merke lösche Verbindung x
+        s_r -> tb_r: lösche Verbindung x
+        return ok/nok
+        s_r --> cont: Aktion ok/nok
+        cont --> ui: ok/nok
+    end
+    ui -> cont: merke setze Stein x
+    cont -> s_r: merke setze Stein x
+    s_r -> tb_r: setze Stein x
+    return ok/nok
+    s_r --> cont: Aktion ok/nok
+    cont --> ui: ok/nok
+    loop Verbindungen hinzufügen
+        ui -> cont: merke setze Verbindung x
+        cont -> s_r: merke setze Verbindung x
+        s_r -> tb_r: setze Verbindung x
+        return ok/nok
+        s_r --> cont: Aktion ok/nok
+        cont --> ui: ok/nok
+    end
+    ui -> cont: Zug fertig
+end
+
+cont -> s_r: gib Zug
+alt maschineller Spieler
+    loop alle Verbindungen
+        s_r -> tb_r: entferne Verbindungen
+        return ok/nok
+    end
+    s_r -> tb_r: setze Stein
+    return ok/nok
+    loop alle Verbindungen
+        s_r -> tb_r: setze Verbindungen
+        return ok/nok
+    end
+end
+s_r -> s_r: ermittle Zug
+s_r --> cont: Zug
+
+newpage
+cont -> model: setze Zug
+return ok/nok
+
+par Synchronisation TestBoards
+    cont -> s_r: synchronisiere TestBoard
+    s_r -> tb_r: synchronisiere
+    ---
+    cont -> s_b: synchronisiere TestBoard
+    s_b -> tb_b: synchronisiere
+end
+
+model -> cont: notify_observer()
+cont -> ui: update Spielfeldansicht
+
+cont -> model: teste Spiel zu Ende?
+return Ausgang
+alt rot gewonnen
+    cont -> ui: rot gewonnen
+    cont -> cont: Spiel beenden
+else kein Zug mehr möglich
+    cont -> ui: kein Zug mehr möglich
+    cont -> cont: Spiel beenden
+end
+
+== Zug schwarz ==
+cont -> ui: nächster Spieler am Zug (schwarz)
+... analog zu rot ...
+@enduml

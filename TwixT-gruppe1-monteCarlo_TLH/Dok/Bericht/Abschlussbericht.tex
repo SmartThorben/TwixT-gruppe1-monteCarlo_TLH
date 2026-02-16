@@ -1,0 +1,171 @@
+\documentclass[researchlab,palatino]{AIGpaper}
+% Please read the README.md file for additional information on the parameters and overall usage of AIGpaper
+
+%%%% Package Imports %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{graphicx}					           % enhanced support for graphics
+\usepackage{amsfonts}					           % math fonts
+\usepackage{amssymb}					           % math symbols
+\usepackage{amsmath}					           % overall enhancements to math environment
+\usepackage{amsthm}                                % for theorems and other environments
+% needs Version > 2023 which is not part of Ubuntu as of Nov 25
+%\usepackage[macros,namestyle=math]{argumentation}  % creating argumentation frameworks and some AF related macros
+
+%%%% optional packages
+\usepackage{url}                            % for linking external urls
+%\usepackage{booktabs}                      % for nicer tables 
+%\usepackage[hidelinks]{hyperref}           % for automatic hyperlinks
+%\usepackage{tikz}                          % creating graphs and other structures
+\usepackage{enumitem}
+
+%%%% Enviroments for theorems, propositions, definitions, ....
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{observation}{Observation}
+\newtheorem*{observation*}{Observation}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+%%%% Author and Title Information %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\author{Juliane Bock \and Andreas Ebertseder \and Thorben Hochstein \and Marius Sittig \and Cordula Sonnhalter}
+
+\title{Künstliche Intelligenz -- Spieleprogrammierung für TwixT}
+
+%%%% Abstract %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\germanabstract{
+%• Jedes Team schreibt einen Abschlussbericht
+%• Die LATEX-Vorlage dazu finden Sie hier: https://github.com/aig-hagen/aig-templates/
+%tree/master/AIG_paper
+%• L¨ange: maximal 12 Seiten + zus¨atzlich Referenzen und Erkl¨arung zur Eigenst¨andigkeit
+%Gliederung
+\input{CS/test_input}
+}
+
+\begin{document}
+
+\maketitle % prints title and author information, as well as the abstract
+
+
+% ===================== Beginning of the actual text section =====================
+
+\section{Einleitung}
+%• Motivation und Einordnung des Themas
+
+\section{Aufgabenverteilung}
+%Aus der Anleitung
+%• ein kurzer Abschnitt pro Teammitglied
+%• Ubersicht dar ¨ uber, was das Teammitglied innerhalb des Fachpraktikums beigetragen hat ¨
+%• d.h. entwickelter Code, Beitrag zum Abschlussbericht, organisatorischer Beitrag, Beitrag
+%zu Pr¨asentationen, etc.
+\begin{description}[style=unboxed,leftmargin=0cm]
+    \item[Juliane Bock] Bitte selber befüllen
+    \item[Andreas Ebertseder] Bitte selber befüllen
+    \item[Thorben Hochstein] Bitte selber befüllen
+    \item[Marius Sittig] Bitte selber befüllen
+    \item[Cordula Sonnhalter] Gesamtarchitekturentwurf, Spieler der Phase 1,
+    Präsentation der Architektur, Integrationstests, Gruppenleiterin und was noch kommt
+\end{description}
+
+\section{Phase 1: Implementierung von TwixT}
+    \subsection{Architektur}
+    \subsection{Spieler}
+    \subsection{Spielbrett und Regeln }
+    \subsection{Spielcontroller}
+    \subsection{Userinterface}
+... falls noch was wichtig ist
+
+%• Kurze Ubersicht ¨ uber die TwixT Implementation ¨
+%• Verwendete Notation, Schnittstellen, grafische Darstellung, etc.
+
+\section{Phase 2: Regelbasierte KI}
+%• Formale Grundlagen und Funktionsweise
+%– Funktionsweise des Minimax Algorithmus mit alpha-beta pruning
+%– Eigene Optimierungen und Heuristiken vorstellen und Wahl begrunden. ¨
+%• Evaluation des entwickelten Ansatzes anhand der vorgegebenen Kriterien (plus mindestens einem weiteren Aspekt)
+%– Beschreibung der experimentellen Rahmenbedingungen: Gr¨oße des Spielfelds, Anzahl
+%Durchl¨aufe, etc.
+%– Evaluationsergebnisse vorstellen, d.h. geeignete grafische Darstellung (z.B. Tabelle
+%oder Diagramme) finden
+%– Interpretation der Ergebnisse
+\section{Phase 3: ML-basierte KI}
+%• Funktionsweise des KI Systems erl¨autern
+%– Welcher ML Ansatz wurde verwendet, warum wurde dieser ausgew¨ahlt und wie funktioniert er?
+%– Eigene Modifikationen erl¨autern
+%– Ablauf der Trainingsphase
+%• Evaluation des entwickelten Ansatzes anhand der vorgegebenen Kriterien (plus mindestens einem weiteren Aspekt)
+%– Beschreibung der experimentellen Rahmenbedingungen: Gr¨oße des Spielfelds, Anzahl
+%Durchl¨aufe, etc.
+%– Evaluationsergebnisse vorstellen, d.h. geeignete grafische Darstellung (z.B. Tabelle
+%oder Diagramme) finden
+%– Interpretation der Ergebnisse
+\section{Fazit und Ausblick}
+%• Zusammenfassung der wichtigsten Punkte
+%• Was wurde nicht geschafft bzw. hat nicht funktioniert? Warum?
+%• Was kann noch verbessert werden? Wie?
+
+% funktioniert, wird aber aktuell nicht gebraucht
+%\begin{definition}
+%    bla
+%\end{definition}
+%
+%Für weitere Informationen zum Darstellen von Argumentationsgraphen, siehe\footnote{\tiny\ttfamily\url{https://github.com/aig-hagen/tikz_argumentation/blob/main/argumentation-doc.pdf}}.
+%
+%
+%\begin{table*}[ht]
+%\begin{center}
+%\begin{tabular}{lll}
+%\hline
+%1&2&3\\
+%4&5&6\\
+%\hline
+%\end{tabular}
+%\end{center}
+%\caption{Eine Tabelle.} \label{tab:t1}
+%\end{table*}
+%
+%
+%
+%\subsection{Encoding Test}
+%Städte, Länder, Flüsse
+%
+%
+%\section{Propositions, Definitions, and Examples}
+%For propositions and definitions please use appropriate environments.
+%Here is an example for a definition.
+%
+%\begin{definition}
+%	A deterministic finite automaton (DFA) is a tuple \( A=(Q,\Sigma,\delta,q_0,F) \) consisting of
+%	\begin{itemize}
+%		\item a finite set of states \( Q \),
+%		\item a finite alphabet \( \Sigma \),
+%		\item a transition function \( \delta:Q\times\Sigma\to Q \),
+%		\item a start state \( q_0 \in Q \), and
+%		\item a set of accepting states \( F \subseteq Q \).
+%	\end{itemize}
+%\end{definition}
+%
+%Here is an example for a proposition.
+%
+%\begin{proposition}
+%	The problem of deciding whether a Turing machine halts for an input string is undecidable.
+%\end{proposition}
+%
+%Examples can be made with the example environment.
+%
+%\begin{example}
+%	Content of the example environment.
+%\end{example}
+
+% References
+\addreferences
+
+% IMPORTANT: change value to number of participants in the group
+\makestatement{5}
+
+\end{document}

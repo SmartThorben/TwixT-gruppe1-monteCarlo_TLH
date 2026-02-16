@@ -1,0 +1,115 @@
+%%% Choose between 16:9 and 4:3 format by commenting out/uncommenting one of the following lines:
+\documentclass[aspectratio=169]{beamer} % 16:9
+% \documentclass{beamer} % 4:3
+
+%=========================================================================================================================
+
+\usepackage[ngerman]{babel}     % English language
+\usepackage[latin1, utf8]{inputenc}   % Input encoding
+\usepackage{tikz}               % For creating graphics
+\usepackage{url}                % For including urls
+\usepackage{tabularx}           % For better tables
+
+\usetheme{aig}                  % Set beamer theme
+
+%=========================================================================================================================
+\title{Demo Phase 1}
+
+\author[Gruppe 1]{Fachpraktikum KI WS 2025/26 - Gruppe 1\\[0.5ex] \tiny Andreas Ebertseder, Cordula Sonnhalter, Juliane Bock,
+    Marius Sittig, Thorben Hochstein}
+\institute{Artificial Intelligence Group,\\
+University of Hagen, Germany}
+\date{\today}
+%=========================================================================================================================
+\logo{\includegraphics[width=3cm]{../figures/logoaig2025_transparent.png}}
+%=========================================================================================================================
+
+\begin{document}
+
+%=========================================================================================================================
+
+\begin{frame}
+  \titlepage
+\end{frame}
+\nologo
+
+\begin{frame}{Architektur in Anlehnung an das Model-View-Controller Muster}
+    \noindent 
+        \begin{columns}[c]
+        \column{0.55\textwidth}
+        \includegraphics[scale=0.75]{mvc-Seite-1.drawio.pdf}
+    \column{0.5\textwidth}
+        \begin{itemize}
+            \item Modell ist das {\bf Spielbrett}: Zustand; Regeln für Steine und Verbindungen
+            \item Views sind: \begin{itemize}
+                \item {\bf UI}: Anwenderinteraktion, Darstellung des Spielbretts
+                \item {\bf Spieler} (automatischer Spieler, Repräsentation des menschlichen Spielers): 
+                Spielzüge
+            \end{itemize} 
+            \item {\bf Spielcontroller}: Ablauf des Spiels 
+        \end{itemize}    
+        \end{columns}
+
+\end{frame}
+\begin{frame}
+    \frametitle{Arbeitspakete}
+    %\begin{columns}[c]
+     %   \column{0.5\textwidth}
+    \begin{itemize}
+        \item Andreas: Spielcontroller
+        \item Cordula: Architekturentwurf, Spieler
+        \item Juliane: Regeln des Spielbretts
+        \item Marius: Oberfläche
+        \item Thorben: Spielbretter
+    \end{itemize}
+    %    \column{0.5\textwidth}
+    %    \begin{figure}
+    %    \centering
+    %    \includegraphics[scale=0.25]{./Twixt_class}
+    %    \end{figure}
+    %\end{columns}
+\end{frame}
+\begin{frame}
+    \frametitle{Backup: Ablauf}
+\end{frame}
+\begin{frame}
+   \frametitle{Ablauf: Initialisierung}
+    \begin{figure}
+        \centering
+        \includegraphics[scale=0.3]{./Twixt_sq_init}
+    \end{figure}
+ \end{frame}
+
+\begin{frame}
+   \frametitle{Ablauf: Zug möglich}
+    \begin{figure}
+        \centering
+        \includegraphics[scale=0.3]{./Twixt_sq_möglich}
+    \end{figure}
+ \end{frame}
+
+\begin{frame}
+   \frametitle{Ablauf: Mensch}
+    \begin{figure}
+        \centering
+        \includegraphics[scale=0.235]{./Twixt_sq_human}
+    \end{figure}
+ \end{frame}
+
+\begin{frame}
+   \frametitle{Ablauf: Spieler}
+    \begin{figure}
+        \centering
+        \includegraphics[scale=0.3]{./Twixt_sq_spielerzug}
+    \end{figure}
+ \end{frame}
+
+\begin{frame}
+   \frametitle{Ablauf: Zugabschluss}
+    \begin{figure}
+        \centering
+        \includegraphics[scale=0.29]{./Twixt_sq_zug_anzeige}
+    \end{figure}
+ \end{frame}
+
+\end{document}

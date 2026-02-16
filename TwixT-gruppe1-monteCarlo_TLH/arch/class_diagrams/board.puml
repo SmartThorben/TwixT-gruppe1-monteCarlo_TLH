@@ -1,0 +1,75 @@
+class twixt.board.Board {
+    +size: int
+    +pegs: bool[][]
+    +links: (int,int,int,int,bool)[]
+    -forbidden: set[(int,int)]
+    -red_targets: set[(int,int)]
+    -black_targets: set[(int,int)]
+
+    +__init__(size: int)
+    +in_bounds(col: int, row: int): bool
+
+    +set_peg(row: int, col: int, color: bool): bool
+    +remove_peg(row: int, col: int): bool
+
+    +add_link(x1: int, y1: int, x2: int, y2: int, color: bool): bool
+    +remove_link(x1: int, y1: int, x2: int, y2: int, color: bool): bool
+    +allow_connection(x1: int, y1: int, x2: int, y2: int, color: bool): bool
+    +is_knight_move(x1: int, y1: int, x2: int, y2: int): bool
+    +line_cross(x1: int, y1: int, x2: int, y2: int, x3: int, y3: int, x4: int, y4: int): bool
+    -_on_segment(A: (int,int), B: (int,int), C: (int,int)): bool
+
+    +check_win(color: bool): bool
+    +is_start(pos: (int,int), color: bool): bool
+    +is_goal(pos: (int,int), color: bool): bool
+    +get_connected(pos: (int,int), color: bool): (int,int)[]
+
+    +reset()
+    +move_possible(is_red: bool): bool
+}
+
+class twixt.board.ModelBoard {
+    -observer: PlayController
+
+    +__init__(size: int)
+    +register_observer(observer: PlayController): None
+    +notify_observer(): None
+    +do_move(
+        x: int,
+        y: int,
+        color: bool,
+        links_to_remove: list[(int,int,int,int)] = None,
+        links_to_add: list[(int,int,int,int)] = None
+    ): bool
+    +check_won(): dict[str,bool]
+    +reset(): None
+}
+
+class twixt.board.TestBoard {
+    -model_board: Board
+
+    +__init__(board: Board)
+    +sync(): None
+    +reset(): None
+}
+
+class twixt.board.Rules {
+    ~{static} in_board(board: Board, col: int, row: int): bool
+    ~{static} knight_jump(x1: int, y1: int, x2: int, y2: int): bool
+    ~{static} line_cross(x1: int, y1: int, x2: int, y2: int,
+                         x3: int, y3: int, x4: int, y4: int): bool
+    ~{static} valid_place(board: Board, red: bool, col: int, row: int): bool
+    ~{static} allow_connection(board: Board, x1: int, y1: int,
+                               x2: int, y2: int, red: bool): bool
+    ~{static} check_win(board: Board, red: bool): bool
+}
+
+' inheritance
+Board <|-- ModelBoard
+Board <|-- TestBoard
+
+' relations
+ModelBoard o-- PlayController
+TestBoard o-- Board
+ModelBoard ..> Rules
+TestBoard ..> Rules

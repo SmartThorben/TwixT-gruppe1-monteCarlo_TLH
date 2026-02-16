@@ -1,0 +1,15 @@
+{
+  "name": "Batch Testing Random vs AI",
+  "size": 9,
+  "max_turns": 100,
+  "enable_ui": true,
+  "games": 10,
+  "red_player_type": "airule",
+  "black_player_type": "random",
+  "red_player_params": {
+    "name": "Minimax",
+    "depth": 3,
+    "eval_strategy": "dummy",
+    "ordering_strategy": "random"
+  }
+}

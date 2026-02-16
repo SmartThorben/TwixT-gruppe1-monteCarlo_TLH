@@ -1,0 +1,49 @@
+' --- Abstract Base Classes ---
+abstract class twixt.play.SetupController #line:red
+{
++ create_players(player_config: PlayerConfiguration, board: ModelBoard): void
+}
+
+' --- Concrete Classes ---
+class twixt.play.GameRunner #line:red
+{
++ {static} DEFAULT_BOARD_SIZE: int = 24
++ {static} DEFAULT_MAX_TURNS: int = 1000
++ {static} DEFAULT_ENABLE_UI: bool = True
++ {static} DEFAULT_NR_GAMES: int = 1
++ exit_requested: bool
+
++ {static} load_config(config_input: str): dict
++ run_from_config(config_input: str): void
++ run_games(num_games: int, board_size: int, player_config: PlayerConfiguration, max_turns: int, enable_ui: bool): void
+}
+
+class twixt.play.PlayController #line:red
+{
++ initialize(size: int, player_config: PlayerConfiguration): void
++ get_player_by_color(player_color: PlayerColor): Optional[Player]
++ register_ui_close_callback(callback): void
++ acquire_move(player: Player): bool
++ move_possible(player_color: PlayerColor): bool
++ update(board: ModelBoard): void
++ notify_ui(board: ModelBoard): void
++ notify_players(board: ModelBoard): void
+}
+
+class twixt.play.TurnResult #line:red
+{
++ game_ended: bool
++ winner: Optional[PlayerColor]
+}
+
+' --- Usage Relationships ---
+GameRunner --> PlayController : creates
+
+!ifndef WHOLE_DIAGRAM
+' --- Notes ---
+note top of twixt.play.GameRunner
+    Lässt mehrere Spiele laufen, schickt nach jedem Spiel
+    Messdaten an den Collector und löst zum Schluss die Berechnung der
+    Gesamtstatistikdaten aus.
+end note
+!endif
